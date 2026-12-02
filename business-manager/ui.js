@@ -919,7 +919,7 @@ function startPrompt(canCancel) {
     <label>Шкіра</label>${sw('skin')}<label>Волосся</label>${sw('hair')}<label>Одяг</label>${sw('shirt')}
     <div class="chips filter">${AVATAR.style.map((s) => `<button class="chip ${look.style === s ? 'on' : ''}" data-act="look" data-k="style" data-v="${s}">${{ short: 'Коротке', long: 'Довге', bun: 'Пучок', bald: 'Лисий' }[s]}</button>`).join('')}</div>
     <label>Складність</label><div class="citylist">${Object.entries(DIFFICULTY).map(([k, D]) => `<label class="cityopt"><input type="radio" name="diff" value="${k}" ${k === 'normal' ? 'checked' : ''}><span><b>${D.name}</b> <small class="muted">старт ${moneyK(D.cash)}</small><br><small>${D.desc}</small></span></label>`).join('')}</div>
-    <label>Місто</label><div class="citylist">${Object.entries(CITIES).map(([k, C], i) => `<label class="cityopt"><input type="radio" name="city" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${C.name}</b> <small class="muted">${C.flag}</small><br><small>${C.desc}</small></span></label>`).join('')}</div>
+    <label>Місто</label><div class="citylist">${Object.entries(CITIES).filter(([k]) => k !== 'mycity').map(([k, C], i) => `<label class="cityopt"><input type="radio" name="city" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${C.name}</b> <small class="muted">${C.flag}</small><br><small>${C.desc}</small></span></label>`).join('')}</div>
     <div class="row end">${canCancel ? '<button class="btn" data-act="modalClose">Скасувати</button>' : ''}<button class="btn primary" data-act="startGame">Почати з $4 000</button></div>`);
 }
 

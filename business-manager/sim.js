@@ -19,6 +19,7 @@ const viewCity = () => (state.ui.mapCity && state.unlocked && state.unlocked[sta
 // ================= Нова гра =================
 function newGame(o = {}) {
   if (CITIES.mycity) delete CITIES.mycity;
+  if (o.city && !CITIES[o.city]) o.city = 'kyiv';
   if (typeof LEAGUES !== 'undefined' && LEAGUES.own) delete LEAGUES.own;
   const C = CITIES[o.city] || CITIES.kyiv;
   state = {
@@ -1011,6 +1012,9 @@ function unlockCity(cid) {
 }
 /** Сумісність зі старими збереженнями (одне місто). */
 function migrateState() {
+  // гру почато у власному місті з минулої гри: відновлюємо його як повноцінне місто
+  if (!CITIES[state.city] && state.city === 'mycity') { state.cities = state.cities || { c: {}, projects: [], seq: 1, custom: null }; if (!state.cities.custom) state.cities.custom = { name: 'Моє місто', home: 'kyiv', since: state.day, fromStart: true }; }
+  else if (!CITIES[state.city]) state.city = 'kyiv';
   if (state.cities && state.cities.custom && typeof restoreCustomCity === 'function') restoreCustomCity(state.cities.custom);
   if (state.sport && state.sport.clubs && state.sport.clubs.ownLeague && typeof restoreOwnLeague === 'function') restoreOwnLeague(state.sport.clubs.ownLeague);
   if (!state.difficulty) state.difficulty = 'normal';
@@ -1026,7 +1030,8 @@ function migrateState() {
   if (typeof corpState === 'function') corpState();
   if (typeof warState === 'function') warState();
   if (typeof sciState === 'function') sciState();
-  if (typeof cityState === 'function') cityState();
+  if (typeof cityState === 'function') { cityState(); const S = state.cities; if (S.custom && S.custom.fromStart && S.c.mycity && S.c.mycity.pop < 0.8) { S.c.mycity.pop = S.c.mycity.pop0 = 1.2; CITIES.mycity.traffic = 0.9; } }
+  for (const c of Object.keys(CITIES)) { if (state.crime && state.crime.police[c] == null) state.crime.police[c] = 0.6; if (state.crime && state.crime.policeBase && state.crime.policeBase[c] == null) state.crime.policeBase[c] = 0.6; if (state.pol && !state.pol.mayors[c]) state.pol.mayors[c] = { name: pick(POLITICIANS), party: state.pol.parties[0].id, player: false, since: state.day }; }
   if (typeof lifeState === 'function') lifeState();
   if (typeof clubsState === 'function') clubsState();
   if (typeof groupState === 'function') groupState();
