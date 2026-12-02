@@ -111,8 +111,8 @@ function findDates() {
   const Lf = lifeState(); if (Lf.partner) return;
   const c = Math.round(50 * priceLvl()); if (state.cash < c) return toast('Недостатньо коштів.', 'bad');
   book('living', -c);
-  const fem = chance(0.5);
-  Lf.dates = Array.from({ length: 3 }, () => ({ id: 'dt' + (Lf.seq++), name: `${pick(fem ? FEM : MASC)} ${pick(LAST)}`, age: Math.round(clamp(Lf.age + rnd(-6, 6), 20, 80)), trait: pick(Object.keys(PARTNER_TRAITS)), compat: ri(30, 95), love: 0, look: randLook() }));
+  const pref = Lf.pref || (state.me.gender === 'f' ? 'm' : 'f');
+  Lf.dates = Array.from({ length: 3 }, () => { const fem = pref === 'any' ? chance(0.5) : pref === 'f'; return { id: 'dt' + (Lf.seq++), gender: fem ? 'f' : 'm', name: `${pick(fem ? FEM : MASC)} ${pick(LAST)}`, age: Math.round(clamp(Lf.age + rnd(-6, 6), 20, 80)), trait: pick(Object.keys(PARTNER_TRAITS)), compat: ri(30, 95), love: 0, look: randLook() }; });
 }
 function date(id) {
   const Lf = lifeState(), d = Lf.dates.find((x) => x.id === id); if (!d) return;
@@ -129,7 +129,7 @@ function propose(id, prenup, scale) {
   if (state.cash < cost) return toast(`Весілля коштує ${moneyK(cost)}.`, 'bad');
   if (!chance(prenup ? 0.75 : 0.95)) { d.love -= 20; return log(`💔 ${d.name} поки не готові до шлюбу${prenup ? ' зі шлюбним договором' : ''}.`, 'bad'); }
   book('living', -cost);
-  Lf.partner = { name: d.name, age0: d.age, born: state.day - d.age * AGE_DAYS, trait: d.trait, happy: 70 + scale * 8, prenup: !!prenup, since: state.day, look: d.look };
+  Lf.partner = { name: d.name, gender: d.gender || (state.me.gender === 'f' ? 'm' : 'f'), age0: d.age, born: state.day - d.age * AGE_DAYS, trait: d.trait, happy: 70 + scale * 8, prenup: !!prenup, since: state.day, look: d.look, quality: 75 };
   Lf.dates = []; Lf.happy = Math.min(100, Lf.happy + 15);
   news(`💍 ${state.me.name} (${state.company}) одружується з ${d.name}${scale === 2 ? ' — розкішне весілля року' : ''}.`, 'city', 'good');
   if (d.trait === 'public' && state.pol) state.pol.me.popularity = Math.min(100, state.pol.me.popularity + 5);
@@ -168,9 +168,12 @@ function succession(reason) {
     return;
   }
   // податок на спадщину (лише при смерті) і частки братам/сестрам
-  if (reason === 'death') { const tax = Math.max(0, state.cash) * state.econ.taxRate * 0.5; book('tax', -tax); }
-  const siblings = Lf.kids.filter((k) => k.id !== h.id && kidAge(k) >= 18);
-  for (const s of siblings) book('family', -Math.max(0, state.cash) * 0.04);
+  if (typeof settleEstate === 'function') settleEstate(reason, h);
+  else {
+    if (reason === 'death') { const tax = Math.max(0, state.cash) * state.econ.taxRate * 0.5; book('tax', -tax); }
+    const siblings = Lf.kids.filter((k) => k.id !== h.id && kidAge(k) >= 18);
+    for (const s of siblings) book('family', -Math.max(0, state.cash) * 0.04);
+  }
   state.me.name = h.name; state.me.skills = Object.assign(Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0])), { business: Math.min(5, h.skills.business), coding: Math.min(5, h.skills.coding || 0), management: Math.min(5, h.skills.management) });
   state.me.look = h.kid && h.kid.look ? h.kid.look : randLook(); state.me.job = null;
   const keepPartner = h.id === 'partner' ? null : null;
@@ -225,7 +228,7 @@ function lifeDaily() {
     const pT = 55 + sum(Lf.lux, (x) => LUXURY[x.kind].happy) * (P.trait === 'spender' ? 0.4 : 0.15) + Lf.kids.length * 3 - Lf.stress * 0.35;
     P.happy = clamp(P.happy + (pT - P.happy) * 0.01, 0, 100);
     if (P.happy < 15 && chance(0.01)) { news(`💔 ${P.name} подає на розлучення.`, 'city', 'bad'); divorce(); }
-    else if (Lf.age < 55 && ageOf(P.born) < 45 && P.happy > 35 && Lf.kids.length < 6 && chance(0.35 / AGE_DAYS)) {
+    else if ((P.gender || 'f') !== (state.me.gender || 'm') && Lf.age < 55 && ageOf(P.born) < 45 && P.happy > 35 && Lf.kids.length < 6 && chance(0.35 / AGE_DAYS)) {
       const boy = chance(0.5), k = { id: 'kid' + (Lf.seq++), name: `${pick(boy ? MASC : FEM)} ${lastName()}`, boy, born: state.day, edu: 0, trait: pick(Object.keys(CHILD_TRAITS)), skills: { business: 0, management: 0, coding: 0 }, look: randLook() };
       Lf.kids.push(k); Lf.happy = Math.min(100, Lf.happy + 10);
       news(`👶 У родині ${state.me.name} поповнення: народився(-лась) ${k.name}.`, 'city', 'good');

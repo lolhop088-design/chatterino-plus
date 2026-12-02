@@ -914,14 +914,13 @@ function startPrompt(canCancel) {
   showModal(`<h2>Бізнес Імперія</h2><p class="muted">Від звичайної людини до глобальної корпорації.</p>
     <div class="row creator"><div id="avPrev">${avatarSVG(look, 84)}</div><div class="grow">
       <label>Ваше ім’я <input id="meName" maxlength="28" value="${esc(state && state.me ? state.me.name : 'Олександр Коваль')}"></label>
+      <label>Стать</label><div class="chips"><label class="chip"><input type="radio" name="gender" value="m" checked> Чоловік</label><label class="chip"><input type="radio" name="gender" value="f"> Жінка</label></div>
       <label>Назва компанії <input id="coName" maxlength="32" value="Коваль Груп"></label></div></div>
     <label>Шкіра</label>${sw('skin')}<label>Волосся</label>${sw('hair')}<label>Одяг</label>${sw('shirt')}
     <div class="chips filter">${AVATAR.style.map((s) => `<button class="chip ${look.style === s ? 'on' : ''}" data-act="look" data-k="style" data-v="${s}">${{ short: 'Коротке', long: 'Довге', bun: 'Пучок', bald: 'Лисий' }[s]}</button>`).join('')}</div>
-    <label>Режим гри</label><div class="citylist"><label class="cityopt"><input type="radio" name="gmode" value="life" checked><span><b>🧑 Симулятор життя</b> <small>почніть молодим: навчання, робота, стосунки, потреби — і, якщо захочете, власна бізнес-імперія</small></span></label><label class="cityopt"><input type="radio" name="gmode" value="biz"><span><b>🏢 Бізнес-імперія</b> <small>класичний старт підприємцем з $4 000</small></span></label></div>
-    <label>Вік на старті (для симулятора життя)</label><div class="chips filter">${[[16, '16 — школяр'], [18, '18 — випускник'], [22, '22 — молодий фахівець']].map(([a, n]) => `<label class="chip"><input type="radio" name="sage" value="${a}" ${a === 18 ? 'checked' : ''}> ${n}</label>`).join('')}</div>
     <label>Складність</label><div class="citylist">${Object.entries(DIFFICULTY).map(([k, D]) => `<label class="cityopt"><input type="radio" name="diff" value="${k}" ${k === 'normal' ? 'checked' : ''}><span><b>${D.name}</b> <small class="muted">старт ${moneyK(D.cash)}</small><br><small>${D.desc}</small></span></label>`).join('')}</div>
     <label>Місто</label><div class="citylist">${Object.entries(CITIES).map(([k, C], i) => `<label class="cityopt"><input type="radio" name="city" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${C.name}</b> <small class="muted">${C.flag}</small><br><small>${C.desc}</small></span></label>`).join('')}</div>
-    <div class="row end">${canCancel ? '<button class="btn" data-act="modalClose">Скасувати</button>' : ''}<button class="btn primary" data-act="startGame">Почати</button></div>`);
+    <div class="row end">${canCancel ? '<button class="btn" data-act="modalClose">Скасувати</button>' : ''}<button class="btn primary" data-act="startGame">Почати з $4 000</button></div>`);
 }
 
 // ================= Дії =================
@@ -1066,8 +1065,8 @@ const ACT = {
     const c = document.querySelector('input[name=city]:checked');
     hideModal();
     const df = document.querySelector('input[name=diff]:checked');
-    const gm = document.querySelector('input[name=gmode]:checked'), sa = document.querySelector('input[name=sage]:checked');
-    newGame({ name: nm, company: co, city: c ? c.value : 'kyiv', difficulty: df ? df.value : 'normal', look: { ...window._draftLook }, mode: gm ? gm.value : 'biz', age: sa ? +sa.value : 18 });
+    const gg = document.querySelector('input[name=gender]:checked');
+    newGame({ name: nm, company: co, city: c ? c.value : 'kyiv', difficulty: df ? df.value : 'normal', look: { ...window._draftLook }, gender: gg ? gg.value : 'm' });
     if (typeof GAME_VERSION !== 'undefined') state.seenVersion = GAME_VERSION;
     save(); setSpeed(1);
   },
@@ -1111,7 +1110,7 @@ if (typeof window !== 'undefined') window.androidBack = function () {
   if (state.ui.view === 'map' && state.ui.lot) { state.ui.lot = null; render(true); return true; }
   if (state.ui.view === 'biz') { state.ui.view = 'businesses'; render(true); return true; }
   if (state.ui.view === 'fac') { state.ui.view = 'industry'; render(true); return true; }
-  { const hv = state.ls && state.ls.on ? 'lifehome' : 'home'; if (state.ui.view !== hv) { state.ui.view = hv; render(true); return true; } }
+  if (state.ui.view !== 'home') { state.ui.view = 'home'; render(true); return true; }
   save();
   return false;
 };

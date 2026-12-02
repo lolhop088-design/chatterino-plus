@@ -23,7 +23,7 @@ const DIRECTIVES = {
 
 function hqState() {
   if (!state.hq) state.hq = { founded: false, on: {}, log: [], last: {}, opts: {} };
-  state.hq.opts = Object.assign({ expansionBudget: 0.1, maBudget: 0.25, retailMode: 'market', repairAt: 70, maxLevel: 3, prodSwitch: true, ads: true, interior: true, reserve: 0, shareCap: 1, expandType: 'all', expandCity: 'all', expandEvery: 3, autoLoan: false, repayMult: 3, wagePolicy: 1, moraleAt: 45, maSector: 'own', hrAgency: false }, state.hq.opts);
+  state.hq.opts = Object.assign({ expansionBudget: 0.1, maBudget: 0.25, retailMode: 'market', repairAt: 70, maxLevel: 3, prodSwitch: true, ads: true, interior: true, reserve: 0, shareCap: 1, expandType: 'all', expandCity: 'all', expandEvery: 3, autoLoan: false, repayMult: 3, wagePolicy: 1, moraleAt: 45, maSector: 'own', hrAgency: false, taMode: 'fix', taDays: 14, indFocus: 'both', indBudget: 0.15, indEvery: 5 }, state.hq.opts);
   if (!state.hq.stats) state.hq.stats = {};
   return state.hq;
 }
@@ -147,7 +147,7 @@ const HQ_RUN = {
     const budget = freeCash() * hqState().opts.maBudget;
     const sectors = new Set([...state.biz.map((b) => b.type), ...state.fac.map((f) => ({ steelmill: 'steel', refinery: 'oil', oilwell: 'oil', powerplant: 'energy', logistics: 'logistics', office: 'tech', carplant: 'dealership' }[f.kind])).filter(Boolean)]);
     const ms = hqState().opts.maSector;
-    const targets = aliveCos().filter((c) => !isSub(c) && (ms === 'any' || sectors.has(c.sector)) && takeoverPrice(c) <= budget).sort((a, b) => coMcap(a) - coMcap(b));
+    const targets = aliveCos().filter((c) => !isSub(c) && !(c.amcBlockUntil > state.day) && (ms === 'any' || sectors.has(c.sector)) && takeoverPrice(c) <= budget).sort((a, b) => coMcap(a) - coMcap(b));
     if (!targets.length) return;
     const t = targets[0], price = takeoverPrice(t);
     acquireCompany(t.id);

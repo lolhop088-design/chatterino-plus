@@ -98,16 +98,17 @@ function antitrustDaily() {
   if (S <= 0) return;
   const markets = marketShares();
   for (const M of Object.values(markets)) {
-    if (M.n < 4) continue;
+    if (M.n < 8) continue; // малі ринки (кілька точок у місті) регулятор не розслідує
     for (const [g, w] of Object.entries(M.by)) {
       if (g === 'local') continue;
       const share = w / M.total;
       const rm = g === 'player' && typeof caseRiskMult === 'function' ? caseRiskMult(M.type) : 1;
-      if (share >= 0.4 && chance(0.004 * (1 + (share - 0.4) * 12) * S * rm)) openCase(g, 'dominance', M.key, share, 'стійко висока частка ринку');
+      const quiet = g === 'player' && (G.cases.some((c) => c.target === 'player' && c.market === M.key && state.day - c.opened < 180) || (typeof isCleared === 'function' && isCleared(M.key) && share < 0.7));
+      if (!quiet && share >= 0.5 && chance(0.003 * (1 + (share - 0.5) * 10) * S * rm)) openCase(g, 'dominance', M.key, share, 'стійко висока частка ринку');
       if (g === 'player' && share >= 0.2) {
         const mine = state.biz.filter((b) => b.type === M.type && lotCityId(lotOf(b)) === M.city);
         const ratio = mine.length ? sum(mine, bizPriceRatio) / mine.length : 1;
-        if (ratio < 0.85 && chance(0.01 * S * rm)) openCase('player', 'dumping', M.key, share, `ціни нижче ринку на ${Math.round((1 - ratio) * 100)}% (скарги конкурентів)`);
+        if (!quiet && ratio < 0.8 && chance(0.006 * S * rm)) openCase('player', 'dumping', M.key, share, `ціни нижче ринку на ${Math.round((1 - ratio) * 100)}% (скарги конкурентів)`);
       }
     }
     // Картель: двоє найбільших ІІ-гравців утримують > 70% ринку

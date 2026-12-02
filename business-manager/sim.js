@@ -38,7 +38,7 @@ function newGame(o = {}) {
   genLots();
   genProps();
   migrateState();
-  if (o.mode === 'life' && typeof lsInit === 'function') { lsInit(o.age || 18); state.cash = Math.round({ 16: 150, 18: 600, 22: 2500 }[o.age || 18] || 600); state.me.home = (o.age || 18) < 20 ? 'parents' : 'room'; state.ui.view = 'lifehome'; }
+  state.me.gender = o.gender === 'f' ? 'f' : 'm';
   for (let i = 0; i < 10; i++) state.candidates.push(makeCandidate());
   state.invPrev = inventoryValue();
   log(`Ласкаво просимо до міста ${C.name}, ${state.me.name}! На рахунку ${money(state.cash)}.`, 'good');
@@ -1033,6 +1033,9 @@ function migrateState() {
   if (typeof liveState === 'function') liveState();
   for (const k of Object.keys(SKILLS)) if (state.me.skills[k] == null) state.me.skills[k] = 0;
   if (typeof finState === 'function') finState();
+  if (typeof bizplusState === 'function') bizplusState();
+  if (state.ls) state.ls.on = false; // режим «Життя» прибрано
+  if (state.ui.view === 'lifehome' || ['career', 'education', 'social'].includes(state.ui.view)) state.ui.view = 'home';
   if (typeof cityxState === 'function') cityxState();
   if (typeof laborState === 'function') laborState();
   if (typeof opinionState === 'function') opinionState();
@@ -1059,7 +1062,9 @@ function acquireCompany(id) {
   const price = takeoverPrice(co);
   if (state.cash < price) return toast(`Для поглинання потрібно ${moneyK(price)}.`, 'bad');
   const review = typeof reviewMerger === 'function' ? reviewMerger('player', co) : { ok: true };
+  if (!review.ok && typeof isCleared === 'function' && isCleared('co:' + co.id)) review.ok = true;
   if (!review.ok) {
+    co.amcBlockUntil = state.day + 120;
     news(`⚖️ АМКУ заблокував поглинання «${co.name}» компанією ${state.company}: ${review.reason}.`, 'econ', 'bad');
     return toast(`АМКУ заблокував злиття: ${review.reason}.`, 'bad');
   }
@@ -1184,7 +1189,7 @@ function inventoryValue() {
 }
 const fixedAssets = () => sum(state.biz, (b) => b.bookVal) + sum(state.fac, (f) => f.bookVal) + sum(state.carModels, (m) => m.bookVal || 0);
 const propertyValue = () => sum(state.props.filter((p) => p.owned), (p) => (p.building ? p.cost : propValue(p)));
-function netWorth() { const B = state.bank; return state.cash + inventoryValue() + fixedAssets() + propertyValue() + portfolioValue() + subsidiariesValue() + (B ? B.capital - B.internal : 0) + (typeof venturesValue === 'function' ? venturesValue() : 0) + (typeof divisionsValue === 'function' ? divisionsValue() : 0) + (typeof infraValue === 'function' ? infraValue() : 0) + (typeof luxuryValue === 'function' ? luxuryValue() : 0) + (typeof clubsValue === 'function' && state.sport ? clubsValue() : 0) + (typeof fundsValue === 'function' ? fundsValue() + bondsValue() - bondsDebt() : 0) - debt(); }
+function netWorth() { const B = state.bank; return state.cash + inventoryValue() + fixedAssets() + propertyValue() + portfolioValue() + subsidiariesValue() + (B ? B.capital - B.internal : 0) + (typeof venturesValue === 'function' ? venturesValue() : 0) + (typeof divisionsValue === 'function' ? divisionsValue() : 0) + (typeof infraValue === 'function' ? infraValue() : 0) + (typeof luxuryValue === 'function' ? luxuryValue() : 0) + (typeof clubsValue === 'function' && state.sport ? clubsValue() : 0) + (typeof fundsValue === 'function' ? fundsValue() + bondsValue() - bondsDebt() : 0) + (typeof stateInvValue === 'function' ? stateInvValue() : 0) - debt(); }
 function balance() {
   return { cash: state.cash, inventory: inventoryValue(), fixed: fixedAssets(), property: propertyValue(), shares: portfolioValue(), debt: debt(), equity: netWorth() };
 }
