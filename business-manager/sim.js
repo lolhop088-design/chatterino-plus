@@ -1020,7 +1020,7 @@ function migrateState() {
   if (!state.unlocked) state.unlocked = { [state.city]: true };
   for (const l of state.lots) if (!l.city) l.city = state.city;
   if (!state.contracts) state.contracts = {};
-  if (typeof mediaState === 'function') mediaState();
+  if (typeof mediaState === 'function') { mediaState(); for (const o of state.media.outlets) { if (!OUTLET_TYPES[o.type]) o.type = 'portal'; if (!MEDIA_POLICIES[o.policy]) o.policy = 'neutral'; if (!o.staff) o.staff = { journalist: 3, editor: 1, host: 0, analyst: 0 }; for (const r of Object.keys(MEDIA_ROLES)) if (o.staff[r] == null) o.staff[r] = 0; } }
   if (typeof crimeState === 'function') crimeState();
   if (typeof polState === 'function') polState();
   if (typeof corpState === 'function') corpState();

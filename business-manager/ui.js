@@ -79,7 +79,7 @@ function render(force = true) {
   renderNav();
   const v = VIEWS[state.ui.view] || VIEWS.dashboard;
   const y = main.scrollTop;
-  try { main.innerHTML = v(); } catch (e) { console.error(e); main.innerHTML = `<div class="card warn"><p>Помилка відображення: ${esc(e.message)}</p></div>`; }
+  try { main.innerHTML = v(); } catch (e) { console.error(e); const where = String(e.stack || '').split('\n').slice(1, 4).map((l) => l.replace(/\(?(file|https?):\/\/[^)]*\/([^/)]+\.js:\d+):\d+\)?/, '$2').trim()).join(' ← '); main.innerHTML = `<div class="card warn"><p>Помилка відображення: ${esc(e.message)}</p><small class="muted">Розділ «${esc(state.ui.view)}» · ${esc(where)}</small><p><button class="btn sm" data-act="nav" data-v="home">На головну</button></p></div>`; }
   if (!force) main.scrollTop = y;
   const c3 = document.getElementById('city3d');
   if (c3) City3D.mount(c3, (id) => { state.ui.lot = id; render(true); }, onCity3DFail);

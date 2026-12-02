@@ -12,7 +12,7 @@ const partyDot = (p) => `<i class="pdot" style="background:${IDEOLOGIES[p.ideo].
 function termHead(cur) {
   const M = mediaState(), P = polState(), brk = state.news.filter((n) => n.breaking).slice(0, 6);
   const ticker = brk.length ? brk.map((n) => `<span><b>BREAKING</b> ${esc(n.text)}</span>`).join('') : '<span>Термінових новин немає</span>';
-  const cid = state.ui.mapCity || state.city;
+  const cid = CITIES[state.ui.mapCity] ? state.ui.mapCity : state.city;
   return `<div class="term"><div class="tickerline"><div class="tick">${ticker}${ticker}</div></div>
     <div class="termkpi">${kpi('Репутація корпорації', Math.round(M.corpRep), M.corpRep >= 60 ? 'pos' : M.corpRep < 40 ? 'neg' : '')}${kpi('Медіавплив', M.influence + '%')}${kpi('Популярність', Math.round(P.me.popularity))}${kpi('Політ. капітал', Math.round(P.me.pc))}${kpi('Злочинність', pct(crimeIndex(cid), 0), crimeIndex(cid) > 0.4 ? 'neg' : '', CITIES[cid].name)}</div>
     <div class="tabs termtabs">${TERM_TABS.map(([id, n]) => `<button class="${cur === id ? 'on' : ''}" data-act="nav" data-v="${id}">${n}</button>`).join('')}</div></div>`;
