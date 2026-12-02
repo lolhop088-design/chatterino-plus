@@ -456,3 +456,4 @@ ul.alerts li.read { opacity: .6; }
 .actgrid button.on { border-color: #2f6fd6; box-shadow: 0 0 0 2px rgba(47,111,214,.35); }
 .ladder { padding: 6px 0; border-bottom: 1px solid var(--line); } .ladder.cur { font-weight: 700; }
 @media (max-width: 420px) { .needs div { grid-template-columns: 104px 1fr 28px; } }
+.lifeban { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; color: var(--text); font: inherit; border: 2px solid #2f6fd6; background: linear-gradient(135deg, rgba(47,111,214,.12), rgba(47,111,214,.02)); } .lifeban div { flex: 1; } .lifeban small { display: block; color: var(--muted); }

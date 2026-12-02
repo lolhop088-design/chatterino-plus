@@ -43,7 +43,8 @@ jobs:
           tag_name: apk-build-${{ github.run_number }}
           name: Бізнес Імперія — збірка ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          prerelease: true
+          prerelease: false
+          make_latest: true
           body: |
             APK гри «Бізнес Імперія» (гілка `${{ github.ref_name }}`).
             Завантажте `BizImperia.apk` на телефон і встановіть (дозвольте встановлення з невідомих джерел).

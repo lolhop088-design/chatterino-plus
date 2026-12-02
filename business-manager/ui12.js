@@ -106,3 +106,32 @@ const _nav = ACT.nav;
 ACT.nav = (d) => { if (state && lsOn() && !navAllowed(d.v)) { toast('🔒 Спершу зареєструйте власну компанію (Кар’єра → Власна справа).', 'bad'); return; } return _nav(d); };
 const _takeJob = ACT.takeJob;
 if (_takeJob) ACT.takeJob = (d) => (lsOn() ? toast('У режимі життя роботу шукайте в розділі «Кар’єра».', 'bad') : _takeJob(d));
+
+// ---------- Увімкнути режим життя в поточному (бізнес) збереженні ----------
+function convertToLife() {
+  if (lsOn()) return;
+  const skills = { ...state.me.skills }, home = state.me.home, age = Math.max(16, Math.floor(lifeState().age));
+  lsInit(age);
+  state.me.skills = Object.assign(state.me.skills, skills);
+  state.me.home = home || 'flat';
+  state.ls.bizUnlocked = true;
+  state.ui.view = 'lifehome';
+  lsLog('🧑 Увімкнено режим життя: тепер у вас є потреби, розпорядок дня, кар’єра й навчання. Бізнес-імперія зберігається.');
+  save();
+}
+const _nav2 = ACT.nav;
+ACT.nav = (d) => {
+  if (state && d.v === 'lifehome' && !lsOn()) { hideModal(); confirmBox('Увімкнути режим життя для цієї гри? Ваша бізнес-імперія збережеться, а додадуться потреби, розпорядок дня, кар’єра, навчання й стосунки.', () => { convertToLife(); render(true); }); return 'norender'; }
+  return _nav2(d);
+};
+const _settings2 = VIEWS.settings;
+VIEWS.settings = function () {
+  return _settings2() + (lsOn() ? '' : `<div class="card"><h3>🧑 Режим життя</h3><p class="muted">Симулятор життя: потреби, розпорядок дня з автопілотом, кар’єра, навчання, стосунки. Можна ввімкнути для цієї гри (бізнес залишиться) або почати нову гру в режимі життя.</p><div class="row wrap"><button class="btn primary" data-act="nav" data-v="lifehome">Увімкнути для цієї гри</button><button class="btn" data-act="newGameConfirm">Нова гра</button></div></div>`);
+};
+const _homeL = VIEWS.home;
+VIEWS.home = function () {
+  const html = _homeL();
+  if (lsOn()) return html;
+  const banner = `<button class="card lifeban" data-act="nav" data-v="lifehome"><span class="big">🧑</span><div><b>Новий режим: Симулятор життя</b><small>потреби, розпорядок дня, кар’єра, навчання, стосунки — увімкнути для цієї гри</small></div><span class="hchev2">›</span></button>`;
+  return html.replace('<div class="hgrid">', banner + '<div class="hgrid">');
+};
