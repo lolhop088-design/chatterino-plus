@@ -247,3 +247,63 @@ HQ_RUN.industry2 = function () {
   if (typeof agencyFill === 'function' && state.cash > agencyCost([f]) * 3) agencyFill([f], true); else managerHire(f, maxStaff(f));
   hqLog('industry2', `збудовано ${FACILITIES[best.k].name} (${CITIES[lotCityId(best.l)].name}) за ${moneyK(best.cost)}${gaps.length && O.indFocus !== 'profit' ? ' — для постачання ваших точок' : ''}`);
 };
+
+// ---------- Банк сам відкриває відділення; автопром на автопілоті ----------
+/** Банк розширюється за рахунок власного капіталу, коли вистачає надійності (достатність капіталу) й репутації. */
+function bankAutoDaily() {
+  const B = state.bank; if (!B || !B.open || !B.auto || state.day % 7) return;
+  const car = typeof bankCar === 'function' ? bankCar() : 0.2, rep = state.media ? state.media.corpRep : 50;
+  if (car < 0.12 || rep < 40) { B.autoMsg = `чекаємо: ${car < 0.12 ? `достатність капіталу ${pct(car, 0)} (потрібно від 12%)` : `репутація ${Math.round(rep)} (потрібно від 40)`}`; return; }
+  for (const cid of Object.keys(state.unlocked || {})) {
+    const have = state.fac.filter((f) => f.kind === 'bankbranch' && lotCityId(lotOf(f)) === cid).length;
+    const target = 1 + Math.floor((typeof cityPopPeople === 'function' ? cityPopPeople(cid) : 2e6) / 3e6);
+    if (have >= target) continue;
+    const lots = state.lots.filter((l) => lotCityId(l) === cid && !l.owner && !l.npc && FACILITIES.bankbranch.zones.includes(DMAP[l.district].zone) && FACILITIES.bankbranch.sizes.includes(l.size)).sort((a, b) => DMAP[b.district].traffic - DMAP[a.district].traffic);
+    const l = lots[0]; if (!l) continue;
+    const cost = facSetupCost('bankbranch', l) + lotRent(l) * 7;
+    if (B.capital - cost < B.loans * 0.12) { B.autoMsg = 'капіталу банку замало для нового відділення — інвестуйте в банк'; return; }
+    B.capital -= cost; book('bankCapital', cost);
+    const n0 = state.fac.length; openFacility(l.id, 'bankbranch');
+    if (state.fac.length > n0) { const f = state.fac[state.fac.length - 1]; f.manager = true; if (typeof agencyFill === 'function' && state.cash > agencyCost([f]) * 3) agencyFill([f], true); else managerHire(f, maxStaff(f)); B.autoMsg = `відкрито відділення: ${CITIES[cid].name}`; news(`🏦 ${B.name} відкриває відділення в місті ${CITIES[cid].name}.`, 'corp', 'good'); }
+    else { B.capital += cost; book('bankCapital', -cost); }
+    return; // одне відділення за тиждень
+  }
+  B.autoMsg = 'у всіх ваших містах відділень достатньо';
+}
+const CAR_BRAND_SEG = ['economy', 'family', 'suv', 'sport', 'luxury'];
+function carAutoDaily() {
+  const A = state.carAuto; if (!A || !A.on || state.day % 10) return;
+  const plants = state.fac.filter((f) => f.kind === 'carplant'), active = state.carModels.filter((m) => m.active);
+  const log2 = (t) => { A.msg = t; log(`🚗 Автопром: ${t}.`); };
+  // 1) завод
+  if (!plants.length) {
+    const l = state.lots.filter((x) => !x.owner && !x.npc && DMAP[x.district].zone === 'industry' && state.unlocked[lotCityId(x)] && FACILITIES.carplant.sizes.includes(x.size))[0];
+    if (l && freeCash() > (facSetupCost('carplant', l) + lotRent(l) * 7) * 2) { openFacility(l.id, 'carplant'); const f = state.fac[state.fac.length - 1]; if (f && f.kind === 'carplant') { f.manager = true; f.autoBuy = true; if (typeof agencyFill === 'function') agencyFill([f], true); log2(`збудовано автозавод (${CITIES[lotCityId(l)].name})`); } }
+    else A.msg = 'потрібна велика (XL) промислова ділянка й удвічі більше грошей, ніж коштує завод';
+    return;
+  }
+  // 2) нова модель: якщо моделей немає або найновіша застаріла (240 днів)
+  const newest = active.reduce((a, m) => Math.max(a, m.day), 0);
+  if (!active.length || state.day - newest > 240) {
+    const sold = {}; for (const m of state.carModels) sold[m.seg] = (sold[m.seg] || 0) + (m.sold || 0);
+    const seg = active.length ? Object.keys(SEGMENTS).sort((a, b) => (sold[b] || 0) - (sold[a] || 0))[0] : 'family';
+    const S = SEGMENTS[seg], spec = { name: `${state.company.split(' ')[0]} ${S.name} ${state.carModels.length + 1}`, seg, engine: S.engines[Math.min(1, S.engines.length - 1)], mat: 'steel', trim: seg === 'luxury' || seg === 'sport' ? 3 : 2 };
+    const s = carStats(spec);
+    if (freeCash() > s.designCost * 3) { const old = active.filter((m) => state.day - m.day > 360); designCar(spec); for (const m of old) m.active = false; log2(`розроблено модель «${spec.name}»${old.length ? `, знято з виробництва ${old.length} старих` : ''}`); return; }
+  }
+  // заводи без моделі (або зі знятою) — переводимо на найновішу активну модель
+  const latest = state.carModels.filter((m) => m.active).sort((a, b) => b.day - a.day)[0];
+  if (latest) for (const f of plants) { const cur = state.carModels.find((m) => m.id === f.recipe && m.active); if (!cur) { f.recipe = latest.id; f.autoBuy = true; if (typeof ensureAutoSell === 'function') ensureAutoSell(f); } }
+  // 3) автосалони в кожному місті
+  for (const cid of Object.keys(state.unlocked || {})) {
+    if (state.biz.some((b) => b.type === 'dealership' && lotCityId(lotOf(b)) === cid)) continue;
+    const l = state.lots.filter((x) => lotCityId(x) === cid && !x.owner && !x.npc && DMAP[x.district].zone === 'retail' && SIZE_ORDER.indexOf(x.size) >= SIZE_ORDER.indexOf('M')).sort((a, b) => DMAP[b.district].traffic - DMAP[a.district].traffic)[0];
+    if (!l) continue;
+    const cost = setupCost('dealership', l) + lotRent(l) * 7;
+    if (freeCash() < cost * 3) { A.msg = 'замало вільних грошей для нового автосалону'; return; }
+    const b = openBusiness(l.id, 'dealership', true); if (b) { b.manager = true; managerHire(b, maxStaff(b)); log2(`відкрито автосалон у місті ${CITIES[cid].name}`); }
+    return;
+  }
+  A.msg = `працює: заводів ${plants.length}, моделей ${active.length}, автосалони в усіх містах`;
+}
+HOOKS.day.push(bankAutoDaily, carAutoDaily);

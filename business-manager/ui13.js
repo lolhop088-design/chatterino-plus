@@ -88,3 +88,17 @@ Object.assign(ACT, {
   relId: (d) => setIdentity(d.g, d.p), relRom: (d) => romance(d.v), relKid: (d) => startKidPath(d.v),
   willSet: (d) => { lifeState()[d.k] = +d.v; },
 });
+
+// Банк і автопром на автопілоті
+const _bankV = VIEWS.bank;
+VIEWS.bank = function () {
+  const html = _bankV(), B = state.bank;
+  if (!B || !B.open) return html;
+  return html + `<div class="card"><h3>🤖 Мережа відділень на автопілоті</h3><p class="muted">Банк сам відкриває відділення в кожному вашому місті (1 на кожні 3 млн жителів) за рахунок власного капіталу — коли достатність капіталу від 12% і репутація корпорації від 40. Інвестуйте в капітал банку, щоб мережа росла швидше.</p><label class="switch"><input type="checkbox" data-change="bankAuto" ${B.auto ? 'checked' : ''}> Автоматично відкривати відділення</label>${B.autoMsg ? `<p><small>Статус: ${esc(B.autoMsg)}</small></p>` : ''}</div>`;
+};
+const _carsV = VIEWS.cars;
+VIEWS.cars = function () {
+  const html = _carsV(), A = state.carAuto || {};
+  return `<div class="card"><h3>🤖 Автопром на автопілоті</h3><p class="muted">Сам будує автозавод (якщо немає), розробляє нову модель у найпродаванішому сегменті, коли поточна старша за 240 днів (старі знімає з виробництва), і відкриває автосалон у кожному вашому місті, коли вистачає вільних грошей.</p><label class="switch"><input type="checkbox" data-change="carAuto" ${A.on ? 'checked' : ''}> Увімкнути</label>${A.msg ? `<p><small>Статус: ${esc(A.msg)}</small></p>` : ''}</div>` + html;
+};
+Object.assign(CHANGE, { bankAuto: (el) => { state.bank.auto = el.checked; }, carAuto: (el) => { state.carAuto = state.carAuto || {}; state.carAuto.on = el.checked; } });
