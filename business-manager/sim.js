@@ -703,7 +703,7 @@ function takeCourse(s) {
   log(`Пройдено курс «${SKILLS[s]}» — рівень ${state.me.skills[s]}.`, 'good');
 }
 function livingCost() {
-  const H = HOMES[state.me.home];
+  const H = HOMES[state.me.home] || HOMES.room;
   return (state.me.homeProp ? 0 : H.rent * rentLvl()) + H.food * priceLvl();
 }
 function personalDaily() {
@@ -713,7 +713,7 @@ function personalDaily() {
     me.jobDays++;
     const s = JOBS[me.job].skill; me.skills[s] = Math.min(5, me.skills[s] + 0.02);
   }
-  if (state.ls && state.ls.on) { const H = HOMES[state.me.home] || HOMES.room; if (!state.me.homeProp && H.rent) book('living', -H.rent * rentLvl()); } // їжа — через заняття
+  if (state.ls && state.ls.on && false) { const H = HOMES[state.me.home] || HOMES.room; if (!state.me.homeProp && H.rent) book('living', -H.rent * rentLvl()); } // їжа — через заняття
   else book('living', -livingCost());
 }
 
@@ -1035,6 +1035,7 @@ function migrateState() {
   if (typeof finState === 'function') finState();
   if (typeof bizplusState === 'function') bizplusState();
   if (state.ls) state.ls.on = false; // режим «Життя» прибрано
+  if (!HOMES[state.me.home]) state.me.home = 'room'; // житло з прибраного режиму («з батьками»)
   if (state.ui.view === 'lifehome' || ['career', 'education', 'social'].includes(state.ui.view)) state.ui.view = 'home';
   if (typeof cityxState === 'function') cityxState();
   if (typeof laborState === 'function') laborState();
