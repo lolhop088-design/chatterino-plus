@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">CLUTCH: Pro Career</string>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:navigationBarColor">@color/bar</item>
+    </style>
+    <color name="bg">#14171B</color>
+    <color name="bar">#0F1114</color>
+</resources>
