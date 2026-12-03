@@ -60,7 +60,7 @@ function addCompany(name, ticker, sector) {
   if (typeof aiInit === 'function') aiInit(co);
   return co;
 }
-const coById = (id) => state.companies.find((c) => c.id === id);
+const coById = (id) => (state.companies ? _byId('companies', id) : undefined);
 const aliveCos = () => state.companies.filter((c) => c.alive);
 
 function genLots(cityId = state.city, prefix = '') {
@@ -127,10 +127,24 @@ function makeCandidate() {
 const marketWage = (p) => (8 + p.skill * 3 + 0.25) * ROLE_MULT[p.role] * wageLvl();
 
 // ================= Пошук об'єктів =================
-const lotById = (id) => state.lots.find((l) => l.id === id);
+// Швидкі індекси за id: перебудовуються, коли масив замінено або змінилась його довжина; при промаху — перевірка повним пошуком.
+function _idIndex(key) {
+  const C = _idIndex.c || (_idIndex.c = {}), arr = state[key];
+  let x = C[key];
+  if (!x || x.arr !== arr || x.len !== arr.length) { const m = new Map(); for (const o of arr) m.set(o.id, o); x = C[key] = { arr, len: arr.length, m }; }
+  return x;
+}
+function _byId(key, id) {
+  const x = _idIndex(key), o = x.m.get(id);
+  if (o && o.id === id) return o;
+  const f = state[key].find((e) => e.id === id);
+  if (f) x.m.set(id, f);
+  return f;
+}
+const lotById = (id) => _byId('lots', id);
 const lotOf = (u) => lotById(u.lotId);
-const bizById = (id) => state.biz.find((b) => b.id === id);
-const facById = (id) => state.fac.find((f) => f.id === id);
+const bizById = (id) => _byId('biz', id);
+const facById = (id) => _byId('fac', id);
 const unitById = (id) => bizById(id) || facById(id);
 // Індекс персоналу за об’єктами (перебудовується, лише коли змінюється склад).
 let _staffIdx = null, _staffRef = null, _staffLen = -1;
@@ -187,15 +201,30 @@ function wholesale(b, p) {
   const T = TYPES[b.type];
   return p.cost * priceAt(b) * modMult('wholesale') * (typeof goalDone === 'function' && goalDone('monopolist') ? 0.97 : 1) * modMult('supplier', b.type) * (T.import ? (state.world ? importFactor(lotCityId(lotOf(b))) : state.econ.fx / 41) : 1) * (p.good && !p.carOnly && state.world ? Math.sqrt(commodFactor(p.good)) : 1);
 }
+// Ділянки, згруповані за містом і районом (склад змінюється лише з появою нових ділянок).
+function lotsInDistrict(cid, did) {
+  const C = lotsInDistrict.c;
+  if (!C || C.arr !== state.lots || C.len !== state.lots.length) {
+    const m = new Map();
+    for (const l of state.lots) { const k = lotCityId(l) + '|' + l.district; let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(l); }
+    lotsInDistrict.c = { arr: state.lots, len: state.lots.length, m };
+  }
+  return lotsInDistrict.c.m.get(cid + '|' + did) || [];
+}
 function competitors(b) {
-  const lot = lotOf(b);
+  const lot = lotOf(b), cid = lotCityId(lot), stamp = state.day * 24 + state.hour;
+  if (!competitors.memo || competitors.memo.stamp !== stamp || competitors.memo.st !== state) competitors.memo = { stamp, st: state, m: new Map() };
+  const key = cid + '|' + lot.district + '|' + b.type + '|' + lot.id, hit = competitors.memo.m.get(key);
+  if (hit != null) return hit;
   let s = 0;
-  for (const l of state.lots) {
-    if (l.district !== lot.district || l === lot || lotCityId(l) !== lotCityId(lot)) continue;
+  for (const l of lotsInDistrict(cid, lot.district)) {
+    if (l === lot) continue;
     if (l.npc && l.npc.type === b.type) { const co = coById(l.npc.co); if (!isSub(co)) s += typeof coStrength === 'function' ? coStrength(co) : co ? co.rep : 1; }
     if (l.ownerKind === 'biz') { const o = bizById(l.owner); if (o && o.type === b.type) s += 1; }
   }
-  return s * modMult('pricewar', b.type);
+  const r = s * modMult('pricewar', b.type);
+  competitors.memo.m.set(key, r);
+  return r;
 }
 function trafficMult(districtId, type, C = city()) {
   let m = (typeof sponsorTraffic === 'function' ? sponsorTraffic() : 1) * (typeof prTraffic === 'function' ? prTraffic() : 1) * (typeof crimeTraffic === 'function' ? crimeTraffic(C) : 1) * modMult('traffic', districtId) * modMult('traffic', '*') * modMult('demand', type) * (typeof approvalTraffic === 'function' ? approvalTraffic() : 1) * C.traffic * state.econ.demand * (1 + 0.03 * state.depts.marketing);
@@ -1099,7 +1128,9 @@ function sellSubsidiary(id) {
   log(`Продано дочірню «${co.name}» за ${money(v)}.`, 'good');
 }
 function companyRanking() {
-  const rows = aliveCos().map((c) => ({ co: c, name: c.name, cap: coMcap(c), profit: c.ema, shops: state.lots.filter((l) => l.npc && l.npc.co === c.id).length, sector: SECTORS[c.sector].name }));
+  const shops = {};
+  for (const l of state.lots) if (l.npc && l.npc.co) shops[l.npc.co] = (shops[l.npc.co] || 0) + 1;
+  const rows = aliveCos().map((c) => ({ co: c, name: c.name, cap: coMcap(c), profit: c.ema, shops: shops[c.id] || 0, sector: SECTORS[c.sector].name }));
   rows.push({ me: true, name: state.company, cap: state.ipo ? state.ipo.price * state.ipo.shares : netWorth(), profit: avgProfit(7), shops: state.biz.length + state.fac.length, sector: 'Ваша корпорація' });
   return rows.sort((a, b) => b.cap - a.cap);
 }

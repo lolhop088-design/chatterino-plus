@@ -5,7 +5,7 @@
 const HUBS = [
   ['businesses', '🏪', 'Бізнес', [['businesses', 'Магазини'], ['industry', 'Виробництво'], ['divisions', 'Галузі'], ['cars', 'Авто'], ['tech', 'IT'], ['science', 'Наука'], ['realty', 'Нерухомість']]],
   ['hq', '🏛️', 'Корпорація', [['hq', 'Штаб'], ['staff', 'Персонал'], ['mycos', 'Мої компанії'], ['goals', 'Цілі']]],
-  ['finance', '💼', 'Фінанси', [['finance', 'Звіти'], ['forecast', 'Прогноз'], ['bank', 'Банк'], ['fincenter', 'Фінцентр'], ['stocks', 'Біржа'], ['ventures', 'Стартапи'], ['stateinv', 'Держпрограми'], ['ranking', 'Топ']]],
+  ['finance', '💼', 'Фінанси', [['finance', 'Звіти'], ['forecast', 'Прогноз'], ['bank', 'Банк'], ['fincenter', 'Фінцентр'], ['stocks', 'Біржа'], ['ventures', 'Стартапи'], ['stateinv', 'Держпрограми']]],
   ['rivals', '⚔️', 'Конкуренція', [['rivals', 'Конкуренти'], ['corpwar', 'Війна корпорацій'], ['antitrust', 'Антимонополія']]],
   ['world', '🌐', 'Світ і міста', [['world', 'Економіка світу'], ['globe', 'Карта світу'], ['regions', 'Регіони'], ['citydev', 'Розвиток міст']]],
   ['news', '📰', 'Новини', [['notifications', 'Сповіщення'], ['crisis', 'Кризи'], ['news', 'Стрічка'], ['newsroom', 'Термінал'], ['chronicle', 'Історія']]],
@@ -26,8 +26,10 @@ for (let i = NAV.length - 1; i >= 0; i--) {
   else if (!NAV[i][3]) { NAV[i][1] = h.icon; NAV[i][2] = h.name; }
 }
 for (const h of HUBS) if (!NAV.some((x) => x[0] === h.head)) NAV.push([h.head, h.icon, h.name, false]);
+// «Топ компаній» — окремий пункт меню одразу після «Фінансів»
+{ const i = NAV.findIndex((x) => x[0] === 'ranking'); const r = i >= 0 ? NAV.splice(i, 1)[0] : ['ranking', '🥇', 'Топ компаній', false]; NAV.splice(NAV.findIndex((x) => x[0] === 'finance') + 1, 0, r); }
 NAV_GROUPS.length = 0;
-NAV_GROUPS.push(['Імперія', ['home', 'empire', 'dashboard', 'map', 'achievements']], ['Бізнес', ['businesses', 'hq']], ['Гроші й ринок', ['finance', 'rivals']], ['Світ', ['world', 'news']], ['Влада й вплив', ['politics', 'media']], ['Особисте', ['personal', 'settings']]);
+NAV_GROUPS.push(['Імперія', ['home', 'empire', 'dashboard', 'map', 'achievements']], ['Бізнес', ['businesses', 'hq']], ['Гроші й ринок', ['finance', 'ranking', 'rivals']], ['Світ', ['world', 'news']], ['Влада й вплив', ['politics', 'media']], ['Особисте', ['personal', 'settings']]);
 
 // Під-вкладки хабу над кожним його розділом
 function hubStrip(id) {
@@ -99,3 +101,60 @@ Object.assign(ACT, {
     toast(`Зарплату підвищено до ринкової: ${n} працівникам.`, 'good');
   },
 });
+
+// ---------- 🥇 Топ компаній 2.0 ----------
+// Щоденний знімок місць: стрілки зміни позицій і графік вашого місця
+HOOKS.day.push(function rankDaily() {
+  const rows = companyRanking(), R = state.rankHist || (state.rankHist = { snaps: [], me: [] });
+  const snap = {};
+  rows.forEach((r, i) => { snap[r.me ? 'me' : r.co.id] = i + 1; });
+  R.snaps.push({ d: state.day, s: snap }); if (R.snaps.length > 31) R.snaps.shift();
+  R.me.push({ d: state.day, r: snap.me, cap: rows.find((r) => r.me).cap }); if (R.me.length > 365) R.me.shift();
+});
+function rankAgo(days) { const R = state.rankHist; if (!R || !R.snaps.length) return null; return R.snaps[Math.max(0, R.snaps.length - 1 - days)].s; }
+const RANK_PAGE = 20;
+VIEWS.ranking = function () {
+  const all = companyRanking(), meIdx = all.findIndex((r) => r.me), me = all[meIdx];
+  all.forEach((r, i) => { r.rank = i + 1; r.key = r.me ? 'me' : r.co.id; });
+  const wk = rankAgo(7) || {}, subs = subsidiaries(), U = state.ui;
+  const f = U.rankSector || 'all', sort = U.rankSort || 'cap';
+  const chg30 = (r) => { if (!r.co) { const R = state.rankHist && state.rankHist.me; const o = R && R.length > 1 ? R[Math.max(0, R.length - 31)].cap : r.cap; return o ? r.cap / o - 1 : 0; } const h = r.co.hist; return h.length > 1 ? r.co.price / h[Math.max(0, h.length - 31)] - 1 : 0; };
+  let rows = all.filter((r) => f === 'all' || (f === 'subs' ? r.co && isSub(r.co) : f === 'buy' ? r.co && !isSub(r.co) && state.cash >= takeoverPrice(r.co) : r.co && r.co.sector === f) || (r.me && f === 'all'));
+  if (sort === 'profit') rows.sort((a, b) => (b.profit || 0) - (a.profit || 0));
+  else if (sort === 'growth') rows.sort((a, b) => chg30(b) - chg30(a));
+  const pages = Math.max(1, Math.ceil(rows.length / RANK_PAGE));
+  let pg = clamp(U.rankPage || 0, 0, pages - 1);
+  if (U.rankJump) { const k = rows.findIndex((r) => r.me); if (k >= 0) pg = Math.floor(k / RANK_PAGE); U.rankJump = false; U.rankPage = pg; }
+  const arrow = (r) => { const o = wk[r.key]; if (!o || o === r.rank) return '<small class="muted">•</small>'; return o > r.rank ? `<small class="pos">▲${o - r.rank}</small>` : `<small class="neg">▼${r.rank - o}</small>`; };
+  const ahead = meIdx > 0 ? all[meIdx - 1] : null, gap = ahead ? ahead.cap - me.cap : 0;
+  const myWeek = wk.me ? wk.me - me.rank : 0;
+  const medal = ['🥇', '🥈', '🥉'];
+  const podium = `<div class="podium">${[1, 0, 2].map((i) => all[i]).filter(Boolean).map((r) => `<div class="pod p${r.rank} ${r.me ? 'mine' : ''}"><span class="pm">${medal[r.rank - 1]}</span><b>${esc(r.name)}</b><small>${moneyK(r.cap)}</small><div class="pbar"></div></div>`).join('')}</div>`;
+  const sectors = [...new Set(aliveCos().map((c) => c.sector))];
+  const chips = [['all', 'Усі'], ['subs', `Мої дочірні (${subs.length})`], ['buy', 'Можна поглинути'], ...sectors.map((s) => [s, SECTORS[s].name])];
+  const list = rows.slice(pg * RANK_PAGE, (pg + 1) * RANK_PAGE).map((r) => {
+    const sub = r.co && isSub(r.co), c30 = chg30(r);
+    let act = '';
+    if (sub) { const p = r.co.payout == null ? 1 : r.co.payout; act = `<div class="trade"><span class="muted">Виплата:</span>${[[1, '100%'], [0.5, '50%'], [0, '0%']].map(([v, l]) => `<button class="chip ${p === v ? 'on' : ''}" data-act="payout" data-id="${r.co.id}" data-v="${v}">${l}</button>`).join('')}<button class="btn sm" data-act="nav" data-v="mycos">Керувати</button></div>`; }
+    else if (r.co) { const tp = takeoverPrice(r.co); act = `<div class="trade"><button class="btn sm ${state.cash >= tp ? 'primary' : ''}" ${state.cash < tp ? 'disabled' : ''} data-act="acquire" data-id="${r.co.id}">🦈 Поглинути · ${moneyK(tp)}</button>${state.portfolio[r.co.id] ? `<small class="muted">у вас ${state.portfolio[r.co.id].qty} акцій</small>` : ''}</div>`; }
+    return `<div class="rrow ${r.me || sub ? 'mine' : ''}"><div class="rk"><b>${r.rank <= 3 ? medal[r.rank - 1] : '#' + r.rank}</b>${arrow(r)}</div><div class="rn"><b>${esc(r.name)}</b>${r.me ? ' <span class="tag good">ви</span>' : sub ? ' <span class="tag good">дочірня</span>' : ''}<br><small class="muted">${r.sector} · точок ${r.shops} · ${(r.profit || 0) >= 0 ? '' : '<span class="neg">'}${moneyK(r.profit || 0)}/день${(r.profit || 0) >= 0 ? '' : '</span>'}${r.co && !sub ? influenceNote(r.co) : ''}</small></div><div class="rv"><b>${moneyK(r.cap)}</b><br><small class="${c30 >= 0 ? 'pos' : 'neg'}">${c30 >= 0 ? '+' : ''}${pct(c30, 1)} / 30д</small></div>${r.co ? spark(r.co.hist.slice(-30), 60, 22) : ''}${act}</div>`;
+  }).join('');
+  const pager = pages > 1 ? `<div class="row between" style="margin-top:8px"><button class="btn sm" ${pg ? '' : 'disabled'} data-act="rankPage" data-v="${pg - 1}">‹ Назад</button><small>${pg * RANK_PAGE + 1}–${Math.min(rows.length, (pg + 1) * RANK_PAGE)} з ${rows.length}</small><button class="btn sm" ${pg < pages - 1 ? '' : 'disabled'} data-act="rankPage" data-v="${pg + 1}">Далі ›</button></div>` : '';
+  const RH = (state.rankHist && state.rankHist.me) || [];
+  const html = `<h1>🥇 Топ компаній</h1>
+    <div class="kpis">${kpi('Ваше місце', '#' + me.rank, me.rank <= 3 ? 'pos' : '', `з ${all.length}${myWeek ? ` · ${myWeek > 0 ? '▲' : '▼'}${Math.abs(myWeek)} за тиждень` : ''}`)}${kpi('Ваша вартість', moneyK(me.cap), '', state.ipo ? 'ринкова капіталізація' : 'чистий капітал')}${kpi('До наступного місця', ahead ? moneyK(gap) : '—', '', ahead ? `обігнати «${esc(ahead.name)}»` : 'ви лідер 👑')}${kpi('Дочірні', subs.length, '', `прибуток ${moneyK(sum(subs, (c) => c.subToday || 0))}/день`)}</div>
+    ${podium}
+    ${RH.length > 2 ? chartBox('chRank', [{ data: RH.map((x) => -x.r), color: '#e0a42a', name: 'Місце (вгору — краще)' }], RH.map((x) => String(x.d)), '📈 Ваше місце в рейтингу', (v) => '#' + Math.round(-v)) : ''}
+    <div class="card"><div class="chips filter">${chips.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="rankSector" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="row wrap" style="margin:6px 0"><select data-change="rankSort">${[['cap', 'за вартістю'], ['profit', 'за прибутком'], ['growth', 'за зростанням 30 днів']].map(([k, n]) => `<option value="${k}" ${sort === k ? 'selected' : ''}>Сортувати ${n}</option>`).join('')}</select>${f === 'all' && sort === 'cap' ? '<button class="btn sm" data-act="rankMe">📍 Де я?</button>' : ''}</div>
+      <div class="rlist">${list || '<p class="muted">Немає компаній за цим фільтром.</p>'}</div>${pager}
+      <small class="muted">Поглинання — викуп 100% з премією 30% до капіталізації. Дочірні не конкурують з вашими точками, прибуток іде вам. Стрілки — зміна місця за тиждень.</small></div>`;
+  return decorateView('ranking', html);
+};
+Object.assign(ACT, {
+  rankSector: (d) => { state.ui.rankSector = d.v; state.ui.rankPage = 0; },
+  rankPage: (d) => { state.ui.rankPage = +d.v; document.getElementById('main').scrollTop = 0; },
+  rankMe: () => { state.ui.rankJump = true; },
+});
+Object.assign(CHANGE, { rankSort: (el) => { state.ui.rankSort = el.value; state.ui.rankPage = 0; } });
+VIEW_DESC.ranking = 'рейтинг, подіум і поглинання';

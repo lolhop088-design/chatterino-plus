@@ -463,3 +463,20 @@ ul.alerts li.read { opacity: .6; }
 .hubnav .hubname { flex: 0 0 auto; font-weight: 700; white-space: nowrap; align-self: center; margin-right: 4px; color: var(--muted); font-size: 13px; }
 .hubnav button { flex: 0 0 auto; white-space: nowrap; border: 1px solid var(--line); background: var(--panel2); color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
 .hubnav button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+/* Топ компаній 2.0 */
+.podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; margin: 6px 0 12px; }
+.podium .pod { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.podium .pod b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium .pod small { color: var(--muted); font-size: 11px; }
+.podium .pm { font-size: 26px; }
+.podium .pbar { border-radius: 8px 8px 0 0; margin-top: 4px; background: linear-gradient(180deg, #ffd66b, #e0a42a); }
+.podium .p1 .pbar { height: 46px; } .podium .p2 .pbar { height: 30px; background: linear-gradient(180deg, #e3e8ef, #aab4c2); } .podium .p3 .pbar { height: 20px; background: linear-gradient(180deg, #f0c39a, #c27a3e); }
+.podium .pod.mine { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.rlist { display: flex; flex-direction: column; gap: 6px; }
+.rrow { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
+.rrow.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.rrow .rk { display: flex; flex-direction: column; align-items: center; }
+.rrow .rn { min-width: 0; overflow-wrap: anywhere; }
+.rrow .rv { text-align: right; white-space: nowrap; }
+.rrow .trade { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+@media (max-width: 420px) { .rrow { grid-template-columns: 40px 1fr auto; } .rrow .spark { display: none; } }
