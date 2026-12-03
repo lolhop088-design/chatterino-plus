@@ -56,7 +56,8 @@ HOOKS.day.push(function subPropsDaily() {
   if (state.day % 4 || spState().length >= 3) return;
   const free = subs.filter((c) => !state.subProps.some((p) => p.co === c.id)); if (!free.length) return;
   const co = pick(free), p = spMake(co); state.subProps.push(p);
-  log(`📨 Директор «${co.name}» пропонує: ${SP_KINDS[p.kind].name.toLowerCase()}. Рішення — в «Мої компанії».`);
+  log(`📨 Директор «${co.name}» пропонує: ${SP_KINDS[p.kind].name.toLowerCase()}. Рішення — на головному екрані або в «Мої компанії».`);
+  if (typeof notify === 'function') notify('imp', 'sp-' + p.id, `Директор «${co.name}» пропонує: ${SP_KINDS[p.kind].name.toLowerCase()}${p.cost ? ` (${moneyK(p.cost)})` : p.gain ? ` (+${moneyK(p.gain)} вам)` : ''}. Рішення — на головному екрані.`, 'home', 6);
 });
 
 function spCard() {
@@ -65,6 +66,14 @@ function spCard() {
     <div class="row wrap" style="margin-top:6px"><button class="btn sm primary" data-act="spYes" data-id="${p.id}">${p.cost ? `Погодити · ${money(p.cost)}` : 'Погодити'}</button><button class="btn sm" data-act="spNo" data-id="${p.id}">Відмовити</button></div></div>`; }).join('')}</div>`;
 }
 Object.assign(ACT, { spYes: (d) => { spResolve(d.id, true); }, spNo: (d) => { spResolve(d.id, false); } });
+// Головний екран: компактна картка з кнопками рішення
+const _homeSP = VIEWS.home;
+VIEWS.home = function () {
+  const html = _homeSP.apply(this, arguments), L = spState(); if (!L.length) return html;
+  const card = `<div class="card leasebox hsp"><div class="row between"><b>📨 Пропозиції директорів (${L.length})</b><button class="btn ghost sm" data-act="nav" data-v="mycos">Усі →</button></div>${L.slice(0, 2).map((p) => { const co = coById(p.co), K = SP_KINDS[p.kind]; if (!co) return ''; return `<div class="spitem"><b>${K.icon} ${K.name}</b> · <small>${esc(co.name)} · ще ${Math.max(0, p.until - state.day)} дн.</small><br><small class="muted">${p.text}</small>
+    <div class="row wrap" style="margin-top:6px"><button class="btn sm primary" data-act="spYes" data-id="${p.id}">${p.cost ? `Погодити · ${moneyK(p.cost)}` : 'Погодити'}</button><button class="btn sm" data-act="spNo" data-id="${p.id}">Відмовити</button></div></div>`; }).join('')}</div>`;
+  const i = html.indexOf('<div class="hgrid"'); return i < 0 ? html + card : html.slice(0, i) + card + html.slice(i);
+};
 const _mycosSP = VIEWS.mycos;
 VIEWS.mycos = function () {
   const html = _mycosSP.apply(this, arguments), card = spCard(); if (!card) return html;
