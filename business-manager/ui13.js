@@ -15,7 +15,18 @@ Object.assign(VIEWS, {
     if (!G.ceoPool.length) refreshCEOs();
     let html = `<h1>🏢 Мої компанії</h1><div class="kpis">${kpi('Компаній', subs.length)}${kpi('Вартість', moneyK(subsidiariesValue()))}${kpi('Прибуток/день', money(sum(subs, (c) => Math.max(0, c.ema || 0))))}</div>`;
     if (!subs.length) return html + '<div class="card"><p class="muted">Ви ще не купили жодної компанії. Купуйте конкурентів у розділі «Топ компаній» або через директора з M&A у штабі.</p></div>';
-    for (const co of subs) {
+    // Фільтр за галуззю й сортування (за замовчуванням — групи за галузями)
+    const secOf = (co) => (co.mixed && co.mixed.length ? co.mixed : [co.sector]);
+    const secs = [...new Set(subs.flatMap(secOf))].filter((x) => SECTORS[x]).sort((a, b) => SECTORS[a].name.localeCompare(SECTORS[b].name, 'uk'));
+    const f = secs.includes(state.ui.mcSector) ? state.ui.mcSector : 'all', srt = state.ui.mcSort || 'sector';
+    const list = subs.filter((co) => f === 'all' || secOf(co).includes(f));
+    const key = { sector: (c) => 0, cap: (c) => -(c.price * c.shares), profit: (c) => -(c.ema || 0), name: (c) => 0 }[srt] || (() => 0);
+    list.sort((a, b) => (srt === 'sector' ? (SECTORS[a.sector] ? SECTORS[a.sector].name : '').localeCompare(SECTORS[b.sector] ? SECTORS[b.sector].name : '', 'uk') || (b.price * b.shares - a.price * a.shares) : srt === 'name' ? a.name.localeCompare(b.name, 'uk') : key(a) - key(b)));
+    html += `<div class="card"><div class="chips filter">${[['all', `Усі (${subs.length})`], ...secs.map((x) => [x, `${SECTORS[x].name} (${subs.filter((c) => secOf(c).includes(x)).length})`])].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="mcSector" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="row wrap" style="margin-top:6px"><select data-change="mcSort">${[['sector', 'Групувати за галуззю'], ['cap', 'За капіталізацією'], ['profit', 'За прибутком'], ['name', 'За назвою']].map(([k, n]) => `<option value="${k}" ${srt === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>`;
+    let lastSec = null;
+    for (const co of list) {
+      if (srt === 'sector' && co.sector !== lastSec) { lastSec = co.sector; const grp = list.filter((c) => c.sector === lastSec); html += `<h3 class="navgrp mcgrp">${SECTORS[lastSec] ? SECTORS[lastSec].name : lastSec} <small class="muted">· ${grp.length} · ${moneyK(sum(grp, (c) => c.price * c.shares))}</small></h3>`; }
       const d = ownDirector(co), others = subs.filter((x) => x !== co);
       html += `<div class="card"><div class="row between"><b>${esc(co.name)}</b><span class="tag">${co.mixed ? co.mixed.map((s) => SECTORS[s] ? SECTORS[s].name : s).join(' + ') : SECTORS[co.sector].name}</span></div>
         <div class="kpis">${kpi('Капіталізація', moneyK(co.price * co.shares))}${kpi('Прибуток/день', money(co.ema || 0), (co.ema || 0) < 0 ? 'neg' : 'pos')}${kpi('Масштаб', '×' + co.scale.toFixed(2))}${kpi('Точок', state.lots.filter((l) => l.npc && l.npc.co === co.id).length)}${kpi('Вкладено', moneyK(co.invested || 0))}</div>${spark(co.hist.slice(-40), 160, 26)}
@@ -35,6 +46,8 @@ Object.assign(VIEWS, {
       <div class="card"><h3>Ваші вкладення</h3>${B.stateInv.length ? B.stateInv.map((x) => `<div class="row between"><span>${STATE_PROGRAMS[x.k].icon} ${STATE_PROGRAMS[x.k].name}: ${moneyK(x.value)} · ${x.y.toFixed(1)}%${x.due ? ` · до дня ${x.due}` : ''}</span><button class="btn sm" data-act="siWithdraw" data-id="${x.id}">${x.due && state.day < x.due ? 'Достроково (−3%)' : 'Забрати'}</button></div>`).join('') : '<p class="muted">Немає.</p>'}<p class="muted">Також можна будувати інфраструктуру разом із державою (розділ «Розвиток міст») — це приносить концесійний дохід.</p></div>`;
   },
 });
+Object.assign(ACT, { mcSector: (d) => { state.ui.mcSector = d.v; } });
+Object.assign(CHANGE, { mcSort: (el) => { state.ui.mcSort = el.value; } });
 for (const id of ['mycos', 'stateinv']) { const f = VIEWS[id]; VIEWS[id] = function () { return decorateView(id, f()); }; }
 
 // АМКУ: попереднє погодження ринків і поглинань
