@@ -118,7 +118,7 @@ const sound=()=>S.items.includes('prohead')?10:S.items.includes('head')?5:0;
 const lvlTeam=()=>S.team?S.team.lv:1;
 function mult(){let f=1;if(S.energy<30)f*=.8;if(S.energy<15)f*=.75;if(S.burn>=70)f*=.7;return f}
 function gain(k,base){const c=k==='men'?100:cap();const v=base*mult()*Math.max(.05,1-S.st[k]/(c+25));S.st[k]=cl(S.st[k]+v,0,c);return v}
-function power(){const s=S.st;let p=s.aim*.3+s.rea*.25+s.tac*.2+s.team*.15+s.men*.1+comfort()*.35+sound()*.3;if(S.energy<30)p*=.9;if(S.energy<15)p*=.85;if(S.inj)p*=.85;if(S.today.heat)p*=.9;if(S.burn>=70)p*=.9;return p}
+function power(){const s=S.st;let p=s.aim*.45+s.rea*.22+s.tac*.13+s.team*.08+(s.men-50)*.08+comfort()*.35+sound()*.3;if(S.energy<30)p*=.9;if(S.energy<15)p*=.85;if(S.inj)p*=.85;if(S.today.heat)p*=.9;if(S.burn>=70)p*=.9;return p}
 function addXp(x){S.xp+=x;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;S.st.men=cl(S.st.men+1,0,100);log(`Новый уровень: ${S.lvl}`+(S.lvl>=10&&S.lvl%5===0?`. Потолок навыков: ${cap()}`:''),'y')}}
 function setElo(d){const before=rankOf(S.elo);S.elo=Math.max(0,S.elo+d);S.peak=Math.max(S.peak,S.elo);const after=rankOf(S.elo);if(after!==before&&d>0){S.fame=cl(S.fame+1,0,100);log(`Новый ранг: ${after}!`,'y');maybeOffer(true)}}
 
@@ -140,7 +140,7 @@ function render(){if(!S)return;
  const c=cap();
  $('#me').innerHTML=phoneSvg()+`<div class="who"><h2>${esc(S.nick)}</h2><p class="mut">${ROLES[S.role].n} · ${S.team?esc(S.team.org):'без команды'} · ур. ${S.lvl}</p>${S.inj?`<p class="bad">Травма кисти: ещё ${S.inj} дн.</p>`:''}${S.today.heat?'<p class="bad">Телефон перегревается</p>':''}</div>`+
   ['aim','rea','tac','team'].map(k=>bar(STN[k],S.st[k],c)).join('')+bar('Ментал',S.st.men,100)+bar('Энергия',S.energy,S.maxE,'e')+bar('Выгорание',S.burn,100,'b')+bar(`Опыт до ур. ${S.lvl+1}`,S.xp,S.lvl*100,'x')+
-  `<div class="kv"><div>Слава<b>${Math.floor(S.fame)}/100</b></div><div>Сила в матче<b>${Math.round(power())}</b></div><div>Победы / пораж.<b>${S.w} / ${S.l}</b></div><div>Телефон<b>${S.cond}%</b></div></div>`;
+  (power()<13+(S.elo-500)/22-4?`<p class="bad" style="font-size:14px;margin:10px 0 0">Твой ELO выше навыков: соперники сильнее тебя. Тренируй аим и реакцию.</p>`:'')+`<div class="kv"><div>Слава<b>${Math.floor(S.fame)}/100</b></div><div>Сила в матче<b>${Math.round(power())}</b></div><div>Победы / пораж.<b>${S.w} / ${S.l}</b></div><div>Телефон<b>${S.cond}%</b></div></div>`;
  $('#acts').innerHTML=ACTS.map(a=>{const dis=S.time<a.t||(a.e>0&&S.energy<=0)||(a.id==='aim'&&S.inj>0);return `<button class="act" data-a="act" data-v="${a.id}" ${dis?'disabled':''}><span>${a.n}</span><small>${a.d}</small><span class="c">${a.t} мин · ${a.e>0?'−'+a.e:'+'+(-a.e)} энергии</span></button>`}).join('');
  renderQuests();renderTours();renderContract();
  $('#log').innerHTML=S.log.map(l=>`<li class="${l.c}"><i>День ${l.d}</i>${esc(l.t)}</li>`).join('');
@@ -236,16 +236,16 @@ function clutch(o,pr,cb){const n=RI(1,o.maxN);const win=Math.round(cl(520+S.st.r
  H.cPlay=()=>{cz.innerHTML='<div class="arena sm" id="carena"><div class="hint" id="chint">Жди противника…</div></div>';const ar=$('#carena');let killed=0,cur=null,tm=null;
   const next=()=>{if(killed>=n)return result(true);G.to.push(setTimeout(()=>{if(over||!G)return;const hn=$('#chint');if(hn)hn.remove();const t=document.createElement('div');t.className='en';t.innerHTML=enemySvg();t.style.left=R(0,ar.clientWidth-54)+'px';t.style.top=R(0,ar.clientHeight-78)+'px';ar.appendChild(t);cur=t;tm=setTimeout(()=>{if(cur===t)result(false)},win);G.to.push(tm)},R(350,1200)))};
   ar.addEventListener('pointerdown',e=>{if(over||!cur)return;if(cur.contains(e.target)){clearTimeout(tm);cur.remove();cur=null;killed++;next()}});next()}}
-function afterMatch(r,tour){if(r.win){qp('win');S.w++;S.st.men=cl(S.st.men+1,0,100)}else{S.l++;S.st.men=cl(S.st.men-2,0,100)}S.cond=Math.max(0,S.cond-1);addXp(r.win?40:25);if(S.team)gain('team',.3);gain('tac',.2)}
-function ranked(){const pp=power(),opp=18+(S.elo-500)/25;const our=pp*.45+opp*.55*R(.88,1.12);
- runMatch({title:'Рейтинговый матч',sub:`${rankOf(S.elo)} · ${S.elo} ELO · случайные тиммейты`,our,opp:opp*R(.92,1.08),clutches:1,maxN:3},r=>{
+function afterMatch(r,tour){if(r.win){qp('win');S.w++;S.st.men=cl(S.st.men+.5,0,100)}else{S.l++;S.st.men=cl(S.st.men-2,0,100)}S.cond=Math.max(0,S.cond-1);addXp(r.win?40:25);if(S.team)gain('team',.3);gain('tac',.2)}
+function ranked(){const pp=power(),opp=13+(S.elo-500)/22;const our=pp*.75+opp*.25*R(.9,1.1);
+ runMatch({title:'Рейтинговый матч',sub:`${rankOf(S.elo)} · ${S.elo} ELO · твоя сила ${Math.round(pp)}, уровень лобби ~${Math.round(opp)}`,our,opp:opp*R(.92,1.08),clutches:1,maxN:3},r=>{
   const dE=r.win?Math.round(15+15*(1-r.pr)):-Math.round(15+15*r.pr);afterMatch(r,false);log(`Рейтинг ${r.a}:${r.b} (${r.k}/${r.d}) — ${r.win?'победа':'поражение'}, ELO ${dE>0?'+':''}${dE}`,r.win?'g':'b');setElo(dE);hide()})}
 
 /* ---------- турниры ---------- */
 const STG=['Четвертьфинал','Полуфинал','Финал'];
 H.tour=id=>{const T=TOURS.find(t=>t.id===id);S.tourDay=S.day;S.energy=cl(S.energy-35,0,S.maxE);const share=S.team?S.team.share:20;
  const rat=S.team?S.team.rat:null;
- const stage=i=>{const pp=power();const mates=rat||pp*R(.7,.95);const our=pp*.35+mates*.65;const opp=(T.opp[0]+(T.opp[1]-T.opp[0])*i/2)*R(.95,1.05);
+ const stage=i=>{const pp=power();const mates=rat||pp*R(.7,.95);const our=pp*.5+mates*.5;const opp=(T.opp[0]+(T.opp[1]-T.opp[0])*i/2)*R(.95,1.05);
   runMatch({title:`${T.n} · ${STG[i]}`,sub:`${S.team?esc(S.team.org):'Сборная из случайных игроков'} против соперника силой ~${Math.round(opp)} (вы ~${Math.round(our)})`,our,opp,clutches:2,maxN:T.lv>=4?4:3,tour:true},r=>{
    afterMatch(r,true);log(`${T.n}, ${STG[i].toLowerCase()}: ${r.a}:${r.b}`,r.win?'g':'b');if(r.win&&i<2)return stage(i+1);finish(r.win?3:i)})};
  const finish=p=>{const f=[0,.15,.4,1][p];const prize=Math.round(T.prize*f*share/100);const bonus=p===3&&S.team?S.team.bonus:0;const fame=T.fame*[.2,.5,.75,1][p];const fol=Math.round(fame*R(15,40)+S.fol*.03*f);
