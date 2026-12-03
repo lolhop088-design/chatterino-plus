@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLUTCH: Pro Career</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: азартная ночная арена, коротко и по делу, как HUD шутера
+   IDEA: экран игрового телефона + турнирная сетка: всё — интерфейс карьеры
+   PICTURE: телефон-спрайт с рангом на экране, арена мини-игр с мишенями
+   COLOUR and TYPE: глубокий фиолет сцены, бирюза союзников, оранжево-красный враг; Russo One + Manrope
+   LAYOUT: профиль слева, день и турниры в центре, лента справа; на телефоне в одну колонку */
+:root{color-scheme:dark;--bg:#170f2c;--pan:#221840;--pan2:#2e2255;--ink:#f4effd;--mut:#b3a7d4;--acc:#ff5a3c;--sup:#38d6c4;--gold:#ffd166;--bad:#ff4d6d;--line:#3b2e68}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.brand,.score,.big-n{font-family:"Russo One",Manrope,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:20px}h3{font-size:16px}
+button{font:600 15px Manrope,sans-serif;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--sup)}button:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover:not(:disabled){border-color:#fff}
+.ghost{background:transparent}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(3vw,14px);background:#110a22;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:20px;color:var(--acc)}
+.hud{display:flex;gap:8px 18px;flex-wrap:wrap;flex:1;font-size:14px;color:var(--mut)}.hud b{color:var(--ink);font-weight:800;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 290px;gap:16px;max-width:1240px;margin:0 auto;padding:16px max(2vw,12px) 40px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mid{display:grid;gap:16px;align-content:start}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}.row.end{justify-content:flex-end;margin-top:14px}
+.mut{color:var(--mut)}.good{color:var(--sup)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.phone{display:block;width:120px;margin:0 auto 8px}
+.who{text-align:center;margin-bottom:12px}.who h2{font-size:24px;overflow-wrap:anywhere}.who p{margin:4px 0 0;font-size:14px}
+.bar{margin:8px 0}.bar .l{display:flex;justify-content:space-between;font-size:14px}.bar .t{height:8px;background:#140c28;border-radius:6px;overflow:hidden;margin-top:3px}.bar .f{height:100%;background:var(--sup);border-radius:6px;transition:width .4s}
+.bar.e .f{background:var(--gold)}.bar.b .f{background:var(--bad)}.bar.x .f{background:var(--acc)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv div{background:var(--pan2);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}.kv b{display:block;color:var(--ink);font-size:17px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+.act{text-align:left;display:flex;flex-direction:column;gap:2px;padding:12px}.act small{color:var(--mut);font-weight:400;font-size:13px}.act .c{font-size:13px;color:var(--gold)}
+.big{width:100%;font-size:16px}
+.tl{display:grid;gap:8px;margin-top:12px}.ti{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pan2);border-radius:12px;padding:10px 12px;flex-wrap:wrap}.ti>div{flex:1 1 220px}.ti>button{flex:none}.ti small{display:block;color:var(--mut);font-size:13px}
+.log ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;max-height:70vh;overflow:auto}.log li{font-size:14px;border-left:3px solid var(--line);padding:2px 0 2px 8px}.log li i{color:var(--mut);font-style:normal;font-size:12px;display:block}
+.log li.g{border-color:var(--sup)}.log li.b{border-color:var(--bad)}.log li.y{border-color:var(--gold)}
+.modal{position:fixed;inset:0;background:rgba(8,4,18,.82);display:grid;place-items:center;padding:12px;z-index:20}.modal[hidden]{display:none}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(720px,100%);max-height:94vh;overflow:auto}
+.box h2{font-size:24px;margin-bottom:8px}.box p{margin:6px 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0}
+.role{text-align:left;display:block}.role.on{border-color:var(--acc);background:#3a1f4a}.role small{display:block;color:var(--mut);font-weight:400}
+input[type=text]{font:16px Manrope,sans-serif;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#140c28;color:var(--ink);min-height:44px}
+.arena{position:relative;height:min(380px,55vh);background:radial-gradient(circle at 50% 120%,#3a2a6a,#140c28 70%);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;user-select:none;margin-top:10px}
+.arena.sm{height:min(300px,45vh)}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none}
+.tg{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0 14%,var(--acc) 15% 45%,#fff 46% 55%,var(--acc) 56%);box-shadow:0 0 18px rgba(255,90,60,.6);cursor:crosshair;animation:pop .15s ease-out}
+.en{position:absolute;width:54px;height:78px;cursor:crosshair;animation:pop .12s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.mg-hud{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut)}.mg-hud b{color:var(--ink)}
+.score{display:flex;justify-content:center;align-items:center;gap:18px;font-size:clamp(44px,10vw,72px);margin:10px 0}.score span:first-child{color:var(--sup)}.score span:last-child{color:var(--acc)}.score i{color:var(--mut);font-style:normal}
+.dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.dots span{width:14px;height:14px;border-radius:4px;background:var(--acc)}.dots span.w{background:var(--sup)}.dots span.c{outline:2px solid var(--gold)}
+.feed{text-align:center;min-height:24px;color:var(--mut)}
+.clutch{background:var(--pan2);border-radius:12px;padding:14px;display:grid;gap:8px;text-align:center;justify-items:center}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}td:last-child{text-align:right;white-space:nowrap}
+.res{font-size:clamp(34px,7vw,52px);text-align:center;margin:8px 0}
+@media(max-width:1020px){.wrap{grid-template-columns:280px minmax(0,1fr)}.log{grid-column:1/-1}}
+@media(max-width:680px){.wrap{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.brand{font-size:17px}.hud{order:3;flex-basis:100%}.log ol{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top"><div class="brand">CLUTCH: Pro Career</div><div class="hud" id="hud"></div><button class="ghost" data-a="menu">Меню</button></header>
+<main class="wrap">
+  <section class="card" id="me"></section>
+  <section class="mid">
+    <div class="card"><div class="row sp"><h2>Сегодня</h2><span id="clock" class="mut"></span></div><div class="acts" id="acts"></div><div class="row"><button class="big pri" data-a="sleep" style="flex:2">Лечь спать → следующий день</button><button data-a="shop" style="flex:1">Магазин</button></div></div>
+    <div class="card" id="quests"></div>
+    <div class="card" id="tours"></div>
+    <div class="card" id="contract"></div>
+  </section>
+  <aside class="card log"><h2>Лента</h2><ol id="log"></ol></aside>
+</main>
+<div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const KEY='esport-career-v1';
+const ROLES={sniper:{n:'Снайпер',d:'Сильные дальние дуэли',b:{aim:15},txt:'Аим +15, энергия −5',me:95},entry:{n:'Entry-фраггер',d:'Первым входит на точку',b:{rea:15,men:5},txt:'Реакция +15, ментал +5'},support:{n:'Саппорт',d:'Помощь союзникам',b:{team:20},txt:'Командная игра +20'},igl:{n:'Капитан / IGL',d:'Управление командой',b:{tac:15,men:5},txt:'Тактика +15, ментал +5'},lurk:{n:'Люркер',d:'Игра на обходах',b:{tac:10,aim:5,rea:5},txt:'Тактика +10, аим +5, реакция +5'}};
+const STN={aim:'Аим',rea:'Реакция',tac:'Тактика',team:'Командная игра',men:'Ментал'};
+const RANKS=[[0,'Новичок'],[700,'Бронза'],[1000,'Серебро'],[1300,'Золото'],[1600,'Платина'],[1900,'Алмаз'],[2200,'Мастер'],[2500,'Легенда']];
+const rankOf=e=>{let r=RANKS[0][1];for(const x of RANKS)if(e>=x[0])r=x[1];return r};
+const RCOL={'Новичок':'#9a8fbf','Бронза':'#cd7f50','Серебро':'#cfd6e6','Золото':'#ffd166','Платина':'#7de3d6','Алмаз':'#8ab4ff','Мастер':'#ff7ad9','Легенда':'#ff5a3c'};
+const TL=[null,{n:'Соло-игрок'},{n:'Любительская',elo:1000,fame:0,sal:[0,100],rat:[26,34],buy:[1,1]},{n:'Полупрофессиональная',elo:1600,fame:5,sal:[200,600],rat:[44,52],buy:[2,3]},{n:'Профессиональная',elo:1900,fame:12,sal:[1000,3000],rat:[60,70],buy:[2,4]},{n:'Топ-организация',elo:2200,fame:25,sal:[4000,10000],rat:[76,84],buy:[3,5]},{n:'Мировая организация',elo:2500,fame:45,sal:[10000,30000],rat:[88,95],buy:[3,6]}];
+const ORGS={2:['Дворовые Волки','Night Owls Club','Пиксель Гвардия'],3:['Северный Ветер','Iron Kittens','Квант'],4:['Vortex Esports','Красная Линия','Bastion'],5:['Apex Unit','Монолит','Helix Gaming'],6:['Orbit Global','Titan Nine','Aurum']};
+const PH={p60:{n:'Старый телефон 60 Гц',p:0,c:0,col:'#6f6690'},p90:{n:'Телефон 90 Гц',p:180,c:5,col:'#5a8dd6'},p120:{n:'Телефон 120 Гц',p:450,c:10,col:'#38d6c4'},p144:{n:'Флагман 144 Гц',p:850,c:12,col:'#ff5a3c'},tab:{n:'Игровой планшет',p:900,c:14,col:'#ffd166'}};
+const IT={trig:{n:'Игровые триггеры',p:25,d:'Комфорт +5'},cool:{n:'Кулер',p:40,d:'Телефон не перегревается'},head:{n:'Наушники',p:70,d:'Звуковая информация +5'},prohead:{n:'Проф. наушники',p:180,d:'Звуковая информация +10'},router:{n:'Игровой роутер',p:120,d:'Стабильное соединение'}};
+const TOURS=[
+ {id:'open',n:'Открытый онлайн-кубок',lv:1,elo:0,opp:[14,30],prize:200,fame:3},
+ {id:'ama',n:'Любительская лига',lv:2,elo:1000,opp:[30,44],prize:1000,fame:5},
+ {id:'semi',n:'Полупро-кубок',lv:3,elo:1600,opp:[46,58],prize:5000,fame:8},
+ {id:'lan',n:'Профессиональная LAN-лига',lv:4,elo:1900,opp:[60,72],prize:25000,fame:12},
+ {id:'major',n:'Major',lv:5,elo:2200,opp:[74,86],prize:120000,fame:20,every:4},
+ {id:'wc',n:'World Championship',lv:6,elo:2500,opp:[86,97],prize:600000,fame:40,every:8}];
+const ACTS=[
+ {id:'aim',n:'Тренировка аима',t:30,e:10,d:'Мини-игра, аим +1–3',tr:1},
+ {id:'rea',n:'Тренировка реакции',t:30,e:8,d:'Реакция +1–2',tr:1},
+ {id:'tac',n:'Изучение тактики',t:45,e:6,d:'Тактика +1–2',tr:1},
+ {id:'rank',n:'Рейтинговый матч',t:40,e:12,d:'ELO ±15–30'},
+ {id:'stream',n:'Стрим',t:60,e:10,d:'Подписчики и донаты'},
+ {id:'demo',n:'Просмотр демок',t:30,e:4,d:'Тактика +1',tr:1},
+ {id:'rest',n:'Отдых',t:60,e:-20,d:'Энергия +20, выгорание −4'},
+ {id:'talk',n:'Общение с командой',t:30,e:3,d:'Командная игра +1',tr:1}];
+const DOW=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+let S=null,G=null,Q=[];const H={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.v,b,e)});
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return null}
+function log(t,c=''){S.log.unshift({d:S.day,t,c});S.log.length=Math.min(S.log.length,80)}
+const cap=()=>100+(S.lvl>=10?Math.floor((S.lvl-5)/5)*5:0);
+const comfort=()=>PH[S.phone].c+(S.items.includes('trig')?5:0)-(S.cond<40?5:0);
+const sound=()=>S.items.includes('prohead')?10:S.items.includes('head')?5:0;
+const lvlTeam=()=>S.team?S.team.lv:1;
+function mult(){let f=1;if(S.energy<30)f*=.8;if(S.energy<15)f*=.75;if(S.burn>=70)f*=.7;return f}
+function gain(k,base){const c=k==='men'?100:cap();const v=base*mult()*Math.max(.05,1-S.st[k]/(c+25));S.st[k]=cl(S.st[k]+v,0,c);return v}
+function power(){const s=S.st;let p=s.aim*.3+s.rea*.25+s.tac*.2+s.team*.15+s.men*.1+comfort()*.35+sound()*.3;if(S.energy<30)p*=.9;if(S.energy<15)p*=.85;if(S.inj)p*=.85;if(S.today.heat)p*=.9;if(S.burn>=70)p*=.9;return p}
+function addXp(x){S.xp+=x;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;S.st.men=cl(S.st.men+1,0,100);log(`Новый уровень: ${S.lvl}`+(S.lvl>=10&&S.lvl%5===0?`. Потолок навыков: ${cap()}`:''),'y')}}
+function setElo(d){const before=rankOf(S.elo);S.elo=Math.max(0,S.elo+d);S.peak=Math.max(S.peak,S.elo);const after=rankOf(S.elo);if(after!==before&&d>0){S.fame=cl(S.fame+1,0,100);log(`Новый ранг: ${after}!`,'y');maybeOffer(true)}}
+
+function fresh(nick,role){const st={aim:15,rea:20,tac:10,team:10,men:50};const r=ROLES[role];for(const k in r.b)st[k]+=r.b[k];
+ return {v:1,nick,role,day:1,time:960,maxE:r.me||100,energy:r.me||100,burn:0,money:50,fol:0,fame:0,elo:500,peak:500,lvl:1,xp:0,st,phone:'p60',cond:100,items:[],team:null,weekTrain:0,trainToday:0,log:[],trophies:[],w:0,l:0,inj:0,tourDay:-1,today:{},ended:null,earned:0}}
+
+/* ---------- рендер ---------- */
+function phoneSvg(){const col=PH[S.phone].col,rk=rankOf(S.elo),rc=RCOL[rk];const tab=S.phone==='tab';const w=tab?110:80,h=tab?150:160,x=(120-w)/2;
+ return `<svg class="phone" viewBox="0 0 120 170" role="img" aria-label="${esc(PH[S.phone].n)}, ранг ${rk}"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#140c28"/></linearGradient></defs>
+ <ellipse cx="60" cy="164" rx="44" ry="5" fill="#000" opacity=".35"/><rect x="${x}" y="4" width="${w}" height="${h}" rx="14" fill="url(#pg)"/><rect x="${x+5}" y="12" width="${w-10}" height="${h-22}" rx="8" fill="#0d0820"/>
+ <circle cx="60" cy="${12+(h-22)/2-8}" r="22" fill="none" stroke="${rc}" stroke-width="3"/><path d="M60 ${12+(h-22)/2-36}v14M60 ${12+(h-22)/2+6}v14M32 ${12+(h-22)/2-8}h14M74 ${12+(h-22)/2-8}h14" stroke="${rc}" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="60" cy="${12+(h-22)/2-8}" r="3" fill="var(--acc)"/><text x="60" y="${12+(h-22)/2+36}" text-anchor="middle" fill="${rc}" font-family="Russo One" font-size="12">${rk}</text>
+ <rect x="${x+w*.35}" y="${h-4}" width="${w*.3}" height="3" rx="1.5" fill="#fff" opacity=".4"/><rect x="${x}" y="4" width="${w*.5}" height="${h}" rx="14" fill="#fff" opacity=".05"/></svg>`}
+const bar=(l,v,max,cls='')=>`<div class="bar ${cls}"><div class="l"><span>${l}</span><b>${Math.floor(v)}/${max}</b></div><div class="t"><div class="f" style="width:${cl(v/max*100,0,100)}%"></div></div></div>`;
+function render(){if(!S)return;
+ const h=960-S.time+480,hh=String(Math.floor(h/60)%24).padStart(2,'0'),mm=String(h%60).padStart(2,'0');
+ $('#hud').innerHTML=`<span>День <b>${S.day} · ${DOW[S.day%7]}</b></span><span>Баланс <b>${fmt(S.money)} €</b></span><span>ELO <b>${S.elo} · ${rankOf(S.elo)}</b></span><span>Подписчики <b>${fmt(S.fol)}</b></span>`;
+ $('#clock').textContent=`${hh}:${mm} · осталось ${Math.floor(S.time/60)} ч ${S.time%60} мин`;
+ const c=cap();
+ $('#me').innerHTML=phoneSvg()+`<div class="who"><h2>${esc(S.nick)}</h2><p class="mut">${ROLES[S.role].n} · ${S.team?esc(S.team.org):'без команды'} · ур. ${S.lvl}</p>${S.inj?`<p class="bad">Травма кисти: ещё ${S.inj} дн.</p>`:''}${S.today.heat?'<p class="bad">Телефон перегревается</p>':''}</div>`+
+  ['aim','rea','tac','team'].map(k=>bar(STN[k],S.st[k],c)).join('')+bar('Ментал',S.st.men,100)+bar('Энергия',S.energy,S.maxE,'e')+bar('Выгорание',S.burn,100,'b')+bar(`Опыт до ур. ${S.lvl+1}`,S.xp,S.lvl*100,'x')+
+  `<div class="kv"><div>Слава<b>${Math.floor(S.fame)}/100</b></div><div>Сила в матче<b>${Math.round(power())}</b></div><div>Победы / пораж.<b>${S.w} / ${S.l}</b></div><div>Телефон<b>${S.cond}%</b></div></div>`;
+ $('#acts').innerHTML=ACTS.map(a=>{const dis=S.time<a.t||(a.e>0&&S.energy<=0)||(a.id==='aim'&&S.inj>0);return `<button class="act" data-a="act" data-v="${a.id}" ${dis?'disabled':''}><span>${a.n}</span><small>${a.d}</small><span class="c">${a.t} мин · ${a.e>0?'−'+a.e:'+'+(-a.e)} энергии</span></button>`}).join('');
+ renderQuests();renderTours();renderContract();
+ $('#log').innerHTML=S.log.map(l=>`<li class="${l.c}"><i>День ${l.d}</i>${esc(l.t)}</li>`).join('');
+ save()}
+function tourOpen(T){const wk=Math.ceil(S.day/7);return !T.every||wk%T.every===0}
+function tourOk(T){return lvlTeam()>=T.lv&&S.elo>=T.elo}
+function renderTours(){const sat=S.day%7===6,wk=Math.ceil(S.day/7);
+ let h=`<div class="row sp"><h2>Турниры</h2><span class="mut">${sat?'Сегодня суббота — день турниров':`Ближайшие через ${(6-S.day%7+7)%7} дн., в субботу`}</span></div><div class="tl">`;
+ h+=TOURS.map(T=>{const open=tourOpen(T),ok=tourOk(T);const req=`${T.lv>1?TL[T.lv].n+' команда':'Без требований'}${T.elo?' · '+T.elo+'+ ELO':''}${T.every?` · раз в ${T.every} нед.${open?' (эта неделя)':` (через ${T.every-wk%T.every} нед.)`}`:''}`;
+  const can=sat&&open&&ok&&S.tourDay!==S.day&&S.time>=480&&S.energy>=20;
+  return `<div class="ti"><div><b>${T.n}</b><small>Призовой фонд ${fmt(T.prize)} € · ${req}</small></div><button class="${can?'pri':''}" data-a="tour" data-v="${T.id}" ${can?'':'disabled'}>${!ok?'Закрыто':S.tourDay===S.day?'Сыграно':'Участвовать'}</button></div>`}).join('');
+ $('#tours').innerHTML=h+'</div>'+(sat&&S.time<480&&S.tourDay!==S.day?'<p class="mut">Регистрация до 16:00 и при энергии от 20.</p>':'')}
+function renderContract(){const t=S.team;let h='<h2>Контракт</h2>';
+ if(!t){h+=`<div class="ti"><div><b>Создать свою команду</b><small>5 000 € и слава от 15. Свой состав, штаб, 50% призовых</small></div><button data-a="ownTeam" ${S.money<5000||S.fame<15?'disabled':''}>Создать</button></div><p class="mut">Ты соло-игрок. Команды смотрят на твой ELO и славу: любительские — от 1000 ELO, полупрофи — от 1600, профи — от 1900.</p>`}
+ else{const left=t.end-S.day;h+=`<table><tr><td>Команда</td><td>${esc(t.org)} (${TL[t.lv].n})</td></tr>${t.own?`<tr><td>Сила состава</td><td>${Math.round(t.rat)}</td></tr><tr><td>Штаб</td><td>${['coach','analyst','manager'].filter(x=>t.staff[x]).map(x=>STAFF[x].n).join(', ')||'нет'}</td></tr>`:''}<tr><td>Зарплата в месяц</td><td>${fmt(t.sal)} €</td></tr><tr><td>Бонус за победу на турнире</td><td>${fmt(t.bonus)} €</td></tr><tr><td>Доля призовых</td><td>${t.share}%</td></tr><tr><td>Тренировки на неделе</td><td class="${S.weekTrain>=t.req?'good':''}">${S.weekTrain} / ${t.req}</td></tr>${t.own?'':`<tr><td>До конца контракта</td><td>${left} дн.</td></tr>`}</table>${t.own?`<div class="tl">${Object.entries(STAFF).map(([k,x])=>`<div class="ti"><div><b>${x.n}</b><small>${x.d} · ${fmt(x.p)} €</small></div>${k!=='scout'&&t.staff[k]?'<span class="good">Нанят</span>':`<button data-a="hire" data-v="${k}" ${S.money<x.p||(k==='scout'&&t.rat>=95)?'disabled':''}>${k==='scout'?'Искать':'Нанять'}</button>`}</div>`).join('')}</div>`:`<div class="row"><button data-a="breakC">Расторгнуть (неустойка ${fmt(t.buy)} €)</button></div>`}`}
+ if(S.offer)h+=`<div class="row end"><button class="pri" data-a="showOffer">Предложение от ${esc(S.offer.org)}</button></div>`;
+ $('#contract').innerHTML=h}
+
+const QP=[['aim','Сделай 2 аим-тренировки',2,'aim'],['rank','Сыграй 3 рейтинговых матча',3,'rank'],['win','Выиграй 2 матча',2,'win'],['stream','Проведи стрим',1,'stream'],['tac','Изучи тактику или посмотри демки 2 раза',2,'tac'],['rest','Отдохни хотя бы раз',1,'rest']];
+function newQuests(){const p=[...QP].sort(()=>Math.random()-.5).slice(0,3);S.quests=p.map(q=>({id:q[0],n:q[1],need:q[2],k:q[3],have:0,done:0}))}
+function qp(k){(S.quests||[]).forEach(q=>{if(q.k===k&&!q.done){q.have++;if(q.have>=q.need){q.done=1;const m=10+S.lvl*5;S.money+=m;addXp(30);log(`Задание выполнено: ${q.n}. +${m} €, +30 XP`,'y')}}})}
+function renderQuests(){if(!S.quests)newQuests();$('#quests').innerHTML=`<div class="row sp"><h2>Задания дня</h2><span class="mut">Награда ${10+S.lvl*5} € и 30 XP</span></div><div class="tl">${S.quests.map(q=>`<div class="ti"><span>${q.n}</span><b class="${q.done?'good':''}">${q.done?'Готово':q.have+' / '+q.need}</b></div>`).join('')}</div>`}
+/* ---------- модалки ---------- */
+function show(h){$('#box').innerHTML=h;$('#modal').hidden=false}
+function stopG(){if(G){G.iv.forEach(clearInterval);G.to.forEach(clearTimeout)}G=null}
+function hide(){stopG();$('#modal').hidden=true;render();if(Q.length)Q.shift()()}
+H.close=hide;
+function msg(t,x,cls=''){show(`<h2 class="${cls}">${t}</h2><p>${x}</p><div class="row end"><button class="pri" data-a="close">Ок</button></div>`)}
+
+/* ---------- создание ---------- */
+function creation(){let role='entry';
+ show(`<h2>Новая карьера</h2><p class="mut">2026 год. Маленький город, телефон за 80 €, дешёвые наушники и интернет, который отваливается по вечерам. Однажды в пабе ты вытащил клатч 1 против 4, клип набрал 500 просмотров. С этого всё и начинается. Цель — выиграть World Championship.</p>
+ <label for="nick"><b>Никнейм</b></label><input type="text" id="nick" maxlength="16" placeholder="например, shadowtap" autocomplete="off">
+ <h3 style="margin-top:14px">Роль</h3><div class="roles" id="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role ${k===role?'on':''}" data-a="role" data-v="${k}"><b>${r.n}</b><small>${r.d}</small><small class="gold">${r.txt}</small></button>`).join('')}</div>
+ <p class="mut" id="cerr"></p><div class="row end"><button class="pri" data-a="start">Начать карьеру</button></div>`);
+ H.role=v=>{role=v;document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+ H.start=()=>{const n=$('#nick').value.trim();if(!n){$('#cerr').textContent='Введи никнейм.';return}S=fresh(n,role);log(`${n} начинает карьеру. Роль: ${ROLES[role].n}. Баланс 50 €, ELO 500.`,'y');hide()};
+ setTimeout(()=>$('#nick')&&$('#nick').focus(),50)}
+
+/* ---------- действия ---------- */
+H.act=id=>{const a=ACTS.find(x=>x.id===id);if(S.time<a.t){msg('Нет времени','До сна не хватает времени. Ложись спать.');return}
+ if(a.e>0&&S.energy<=0){msg('Нет сил','Энергия на нуле. Отдохни или ложись спать.');return}
+ S.time-=a.t;S.energy=cl(S.energy-a.e,0,S.maxE);if(a.tr){S.trainToday++;S.weekTrain++;S.cond=Math.max(0,+(S.cond-.3).toFixed(1))}
+ const pf=n=>(n>=0?'+':'')+n.toFixed(1);
+ qp(id==='demo'?'tac':id);
+ if(id==='aim')return aimGame();
+ if(id==='rank')return ranked();
+ if(id==='rea'){const g=gain('rea',R(1,2));addXp(15);log(`Тренировка реакции: ${pf(g)}`,'g')}
+ if(id==='tac'){const g=gain('tac',R(1,2));addXp(15);log(`Разбор раскидок и таймингов: тактика ${pf(g)}`,'g')}
+ if(id==='demo'){const g=gain('tac',R(.6,1.2));addXp(10);log(`Смотрел демки профи: тактика ${pf(g)}`,'g')}
+ if(id==='talk'){const g=gain('team',R(.7,1.3));S.st.men=cl(S.st.men+.5,0,100);addXp(10);log(`${S.team?'Созвон с командой':'Поиграл с друзьями из пабов'}: командная игра ${pf(g)}`,'g')}
+ if(id==='rest'){S.burn=cl(S.burn-4,0,100);S.st.men=cl(S.st.men+1,0,100);log('Отдохнул: энергия +20')}
+ if(id==='stream'){const f=Math.round(R(5,25)+S.fame*R(.5,1.5)+S.fol*R(.004,.015)+(S.team?S.team.lv*5:0));const m=Math.round(R(2,6)+S.fol*R(.01,.03));S.fol+=f;S.money+=m;S.earned+=m;S.burn=cl(S.burn+1,0,100);addXp(10);log(`Стрим: +${f} подписчиков, донаты +${m} €`,'g')}
+ if(a.tr&&S.trainToday>5&&Math.random()<.05){S.inj=3;log('Перетренировался: травма кисти на 3 дня','b')}
+ render()};
+
+/* ---------- мини-игра: аим ---------- */
+function aimGame(){let hits=0,miss=0,spawned=0,left=60,done=false;const sz=34+comfort()*.8;
+ show(`<h2>Тренировка аима</h2><div class="mg-hud"><span><b id="gT">60</b> с</span><span>Попадания <b id="gH">0</b></span><span>Промахи <b id="gM">0</b></span></div><div class="arena" id="arena"><div class="hint" id="ahint">Жми на мишени. Промахи снимают очки.</div></div><div class="row end"><button class="ghost" data-a="aimStop">Закончить досрочно</button></div>`);
+ G={iv:[],to:[]};const ar=$('#arena');
+ ar.addEventListener('pointerdown',e=>{if(done)return;if(e.target.classList.contains('tg')){hits++;e.target.remove()}else miss++;$('#gH').textContent=hits;$('#gM').textContent=miss});
+ const spawn=()=>{if(spawned>=50)return;spawned++;const hn=$('#ahint');if(hn)hn.remove();const t=document.createElement('div');t.className='tg';t.style.width=t.style.height=sz+'px';t.style.left=R(0,ar.clientWidth-sz)+'px';t.style.top=R(0,ar.clientHeight-sz)+'px';ar.appendChild(t);G.to.push(setTimeout(()=>t.remove(),1700))};
+ const finish=()=>{if(done)return;done=true;stopG();const sc=Math.max(0,hits-Math.floor(miss/2));const xp=sc<=10?10:sc<=20?25:sc<=30?50:sc<=40?75:100;
+  const g=gain('aim',xp/40*(S.inj?.5:1));const g2=gain('rea',xp/150);addXp(xp);const acc=hits+miss?Math.round(hits/(hits+miss)*100):0;
+  log(`Аим-тренировка: ${hits} попаданий, точность ${acc}%. Аим +${g.toFixed(1)}`,'g');
+  if(S.trainToday>5&&Math.random()<.05){S.inj=3;log('Перетренировался: травма кисти на 3 дня','b')}
+  show(`<h2>Результат тренировки</h2><div class="res">${hits} <span class="mut" style="font-size:.5em">попаданий</span></div><table><tr><td>Промахи</td><td>${miss}</td></tr><tr><td>Точность</td><td>${acc}%</td></tr><tr><td>Опыт</td><td>+${xp} XP</td></tr><tr><td>Аим</td><td class="good">+${g.toFixed(1)}</td></tr><tr><td>Реакция</td><td class="good">+${g2.toFixed(1)}</td></tr></table>${mult()<1?'<p class="bad">Усталость снижает эффективность тренировок.</p>':''}<div class="row end"><button class="pri" data-a="close">Готово</button></div>`)};
+ H.aimStop=finish;G.iv.push(setInterval(spawn,1150));spawn();
+ G.iv.push(setInterval(()=>{left--;const e=$('#gT');if(e)e.textContent=left;if(left<=0)finish()},1000))}
+
+/* ---------- матч ---------- */
+const FEED={w:['Чистый ретейк точки','Ты открыл раунд с хедшота','Команда разменялась идеально','Выиграли эко-раунд','Взорвали бомбу','Раскидали гранаты и забрали точку'],l:['Соперник поймал на пике','Проиграли форс-бай','Не успели на ретейк','Разменялись хуже соперников','Пропустили обход','Обезвредили бомбу в последнюю секунду']};
+function enemySvg(){return `<svg viewBox="0 0 54 78" width="54" height="78"><ellipse cx="27" cy="75" rx="18" ry="3" fill="#000" opacity=".4"/><rect x="12" y="26" width="30" height="34" rx="8" fill="#ff5a3c"/><rect x="12" y="26" width="10" height="34" rx="5" fill="#fff" opacity=".15"/><circle cx="27" cy="15" r="12" fill="#ffb199"/><rect x="15" y="6" width="24" height="9" rx="4" fill="#2b1b4a"/><rect x="16" y="58" width="9" height="16" rx="3" fill="#2b1b4a"/><rect x="29" y="58" width="9" height="16" rx="3" fill="#2b1b4a"/><rect x="34" y="36" width="20" height="5" rx="2" fill="#140c28"/></svg>`}
+function runMatch(o,done){let a=0,b=0,cls=0,k=0,d=0,speed=360,fin=false,ot=0,eco=0;
+ const pr=1/(1+Math.exp(-(o.our-o.opp)/9));
+ show(`<h2>${o.title}</h2><p class="mut">${o.sub}</p><div class="score"><span id="sA">0</span><i>:</i><span id="sB">0</span></div><div class="dots" id="dots"></div><p id="feed" class="feed">Разминка, расстановка по позициям…</p><div id="cz"></div><div class="row end" id="mB"><button class="ghost" data-a="mFast">Быстрее</button></div>`);
+ G={iv:[],to:[]};H.mFast=()=>{speed=50};
+ const dot=(w,c)=>{const s=document.createElement('span');s.className=(w?'w':'')+(c?' c':'');$('#dots').appendChild(s)};
+ const roundEnd=(won,c,n=0)=>{if(won){a++;k+=c?n:RI(0,2);if(!c&&Math.random()<.2)d++}else{b++;k+=RI(0,1);d+=Math.random()<.75||c?1:0}
+  $('#sA').textContent=a;$('#sB').textContent=b;dot(won,c);eco=won?Math.min(eco+1,3):0;if(!c)$('#feed').textContent=`${a+b===1||a+b===13?'Пистолетка':['Эко','Форс-бай','Фулл-бай','Фулл-бай'][Math.min(3,eco+(Math.random()<.5?1:0))]}${ot?' · овертайм':''}: `+pick(FEED[won?'w':'l']);G.to.push(setTimeout(step,c?500:speed))};
+ const step=()=>{if(!G)return;if(Math.max(a,b)>=13&&(Math.abs(a-b)>=2||Math.max(a,b)>=19))return end();if(a===12&&b===12&&!ot){ot=1;$('#feed').innerHTML='<b class="gold">12:12 — овертайм! Играем до разницы в 2 раунда.</b>'}
+  const isC=(cls<o.clutches&&a+b>1&&Math.random()<.13)||(ot&&Math.random()<.3&&cls<=o.clutches);
+  if(isC){cls++;return clutch(o,pr,(ok,n)=>roundEnd(ok,true,n))}
+  roundEnd(Math.random()<cl(pr-(a-b)*.006,.05,.95),false)};
+ const end=()=>{if(fin)return;fin=true;const win=a>b;$('#feed').innerHTML=`<b class="${win?'good':'bad'}">${win?'Победа':'Поражение'}</b> · твоя статистика ${k}/${d}`;$('#mB').innerHTML='<button class="pri" data-a="mNext">Дальше</button>';H.mNext=()=>{stopG();done({win,a,b,k,d,pr})}};
+ G.to.push(setTimeout(step,600))}
+function clutch(o,pr,cb){const n=RI(1,o.maxN);const win=Math.round(cl(520+S.st.rea*5+S.st.men*2+comfort()*6+sound()*4-(S.inj?120:0),420,1400));let over=false;const cz=$('#cz');
+ $('#feed').innerHTML=`<b class="gold">Клатч 1 против ${n}!</b>`;
+ cz.innerHTML=`<div class="clutch"><b>Ты остался один против ${n}</b><span class="mut">Противники выглядывают по одному. Успей нажать за ${win} мс.</span><div class="row"><button class="pri" data-a="cPlay">Играть клатч</button><button class="ghost" data-a="cAuto">Авто</button></div></div>`;
+ const result=ok=>{if(over)return;over=true;if(ok){S.st.men=cl(S.st.men+1.5,0,100);if(o.tour)S.fame=cl(S.fame+.5,0,100)}else S.st.men=cl(S.st.men-1,0,100);
+  cz.innerHTML=`<p class="res ${ok?'good':'bad'}" style="font-size:28px">${ok?`Клатч 1v${n} выигран!`:'Клатч проигран'}</p>`;G&&G.to.push(setTimeout(()=>{cz.innerHTML='';cb(ok,n)},900))};
+ H.cAuto=()=>result(Math.random()<cl(pr*Math.pow(.6,n-1)+.05,.03,.9));
+ H.cPlay=()=>{cz.innerHTML='<div class="arena sm" id="carena"><div class="hint" id="chint">Жди противника…</div></div>';const ar=$('#carena');let killed=0,cur=null,tm=null;
+  const next=()=>{if(killed>=n)return result(true);G.to.push(setTimeout(()=>{if(over||!G)return;const hn=$('#chint');if(hn)hn.remove();const t=document.createElement('div');t.className='en';t.innerHTML=enemySvg();t.style.left=R(0,ar.clientWidth-54)+'px';t.style.top=R(0,ar.clientHeight-78)+'px';ar.appendChild(t);cur=t;tm=setTimeout(()=>{if(cur===t)result(false)},win);G.to.push(tm)},R(350,1200)))};
+  ar.addEventListener('pointerdown',e=>{if(over||!cur)return;if(cur.contains(e.target)){clearTimeout(tm);cur.remove();cur=null;killed++;next()}});next()}}
+function afterMatch(r,tour){if(r.win){qp('win');S.w++;S.st.men=cl(S.st.men+1,0,100)}else{S.l++;S.st.men=cl(S.st.men-2,0,100)}S.cond=Math.max(0,S.cond-1);addXp(r.win?40:25);if(S.team)gain('team',.3);gain('tac',.2)}
+function ranked(){const pp=power(),opp=18+(S.elo-500)/25;const our=pp*.45+opp*.55*R(.88,1.12);
+ runMatch({title:'Рейтинговый матч',sub:`${rankOf(S.elo)} · ${S.elo} ELO · случайные тиммейты`,our,opp:opp*R(.92,1.08),clutches:1,maxN:3},r=>{
+  const dE=r.win?Math.round(15+15*(1-r.pr)):-Math.round(15+15*r.pr);afterMatch(r,false);log(`Рейтинг ${r.a}:${r.b} (${r.k}/${r.d}) — ${r.win?'победа':'поражение'}, ELO ${dE>0?'+':''}${dE}`,r.win?'g':'b');setElo(dE);hide()})}
+
+/* ---------- турниры ---------- */
+const STG=['Четвертьфинал','Полуфинал','Финал'];
+H.tour=id=>{const T=TOURS.find(t=>t.id===id);S.tourDay=S.day;S.energy=cl(S.energy-35,0,S.maxE);const share=S.team?S.team.share:20;
+ const rat=S.team?S.team.rat:null;
+ const stage=i=>{const pp=power();const mates=rat||pp*R(.7,.95);const our=pp*.35+mates*.65;const opp=(T.opp[0]+(T.opp[1]-T.opp[0])*i/2)*R(.95,1.05);
+  runMatch({title:`${T.n} · ${STG[i]}`,sub:`${S.team?esc(S.team.org):'Сборная из случайных игроков'} против соперника силой ~${Math.round(opp)} (вы ~${Math.round(our)})`,our,opp,clutches:2,maxN:T.lv>=4?4:3,tour:true},r=>{
+   afterMatch(r,true);log(`${T.n}, ${STG[i].toLowerCase()}: ${r.a}:${r.b}`,r.win?'g':'b');if(r.win&&i<2)return stage(i+1);finish(r.win?3:i)})};
+ const finish=p=>{const f=[0,.15,.4,1][p];const prize=Math.round(T.prize*f*share/100);const bonus=p===3&&S.team?S.team.bonus:0;const fame=T.fame*[.2,.5,.75,1][p];const fol=Math.round(fame*R(15,40)+S.fol*.03*f);
+  S.money+=prize+bonus;S.earned+=prize+bonus;S.fame=cl(S.fame+fame,0,100);S.fol+=fol;S.time=0;setElo(p*8);
+  const place=['Вылет в четвертьфинале','3–4 место','2 место','Чемпион!'][p];if(p===3)S.trophies.push(`${T.n} · день ${S.day}`);
+  log(`${T.n}: ${place}. +${fmt(prize+bonus)} €, слава +${fame.toFixed(1)}`,p===3?'y':p?'g':'b');
+  stopG();show(`<h2>${T.n}</h2><div class="res ${p===3?'gold':''}">${place}</div><table><tr><td>Твоя доля призовых (${share}%)</td><td>${fmt(prize)} €</td></tr>${bonus?`<tr><td>Бонус по контракту</td><td>${fmt(bonus)} €</td></tr>`:''}<tr><td>Слава</td><td>+${fame.toFixed(1)}</td></tr><tr><td>Новые подписчики</td><td>+${fmt(fol)}</td></tr></table><p class="mut">Турнир занял весь день. Пора спать.</p><div class="row end"><button class="pri" data-a="${T.id==='wc'&&p===3?'wcWin':'close'}">Дальше</button></div>`)};
+ H.wcWin=()=>ending('legend');stage(0)};
+
+/* ---------- контракты ---------- */
+function makeOffer(L){const t=TL[L];const sal=Math.round(RI(t.sal[0],t.sal[1])/10)*10;return {org:pick(ORGS[L]),lv:L,sal,months:RI(3,12),bonus:Math.round(Math.max(50,sal*R(.2,.5))/10)*10,share:RI(10,25),req:L===2?RI(4,8):RI(8,15),buy:Math.max(50,sal*RI(t.buy[0],t.buy[1])),rat:R(t.rat[0],t.rat[1]),haggled:false}}
+function maybeOffer(force){if(S.offer)return;let L=0;for(let i=2;i<=6;i++)if(S.elo>=TL[i].elo&&S.fame>=TL[i].fame)L=i;if(L<=lvlTeam())return;if(force||Math.random()<.35){S.offer=makeOffer(L);log(`${S.offer.org} хочет подписать тебя!`,'y');Q.push(()=>H.showOffer())}}
+H.showOffer=()=>{const o=S.offer;if(!o)return;
+ show(`<h2>Предложение контракта</h2><p><b>${esc(o.org)}</b> · ${TL[o.lv].n} команда</p><table><tr><td>Зарплата в месяц</td><td>${fmt(o.sal)} €</td></tr><tr><td>Срок</td><td>${o.months} мес.</td></tr><tr><td>Бонус за победу на турнире</td><td>${fmt(o.bonus)} €</td></tr><tr><td>Твоя доля призовых</td><td>${o.share}%</td></tr><tr><td>Обязательные тренировки</td><td>${o.req} в неделю</td></tr><tr><td>Неустойка при расторжении</td><td>${fmt(o.buy)} €</td></tr><tr><td>Штраф за недобор тренировок</td><td>10% зарплаты, мин. 20 €</td></tr><tr><td>Уровень состава</td><td>${Math.round(o.rat)}</td></tr></table>${S.team?`<p class="mut">Чтобы перейти, придётся заплатить неустойку текущей команде: ${fmt(S.team.buy)} €.</p>`:''}<p id="oMsg" class="mut"></p>
+ <div class="row end"><button class="ghost" data-a="decline">Отказаться</button><button data-a="haggle" ${o.haggled?'disabled':''}>Торговаться</button><button class="pri" data-a="accept">Подписать</button></div>`)};
+H.decline=()=>{log(`Отказал ${S.offer.org}`);S.offer=null;hide()};
+H.haggle=()=>{const o=S.offer;o.haggled=true;const ch=.35+S.fame/200+S.st.men/300;if(Math.random()<ch){o.sal=Math.round(o.sal*1.15/10)*10+(o.sal?0:20);o.share+=3;o.bonus=Math.round(o.bonus*1.15);H.showOffer();$('#oMsg').innerHTML='<span class="good">Договорились: зарплата +15%, доля +3%.</span>'}else if(Math.random()<.4){log(`${o.org} обиделись на торг и отозвали предложение`,'b');S.offer=null;msg('Сделка сорвалась',`${esc(o.org)} не понравился твой торг. Предложение отозвано.`,'bad')}else{H.showOffer();$('#oMsg').textContent='Организация не уступает. Условия прежние.'}};
+H.accept=()=>{const o=S.offer;if(S.team){if(S.money<S.team.buy){$('#oMsg').innerHTML='<span class="bad">Не хватает денег на неустойку.</span>';return}S.money-=S.team.buy;log(`Выплачена неустойка ${S.team.org}: ${fmt(S.team.buy)} €`,'b')}
+ S.team={...o,end:S.day+o.months*30,start:S.day};S.offer=null;S.weekTrain=0;S.fame=cl(S.fame+o.lv,0,100);log(`Подписан контракт с ${o.org} на ${o.months} мес.`,'y');hide()};
+H.breakC=()=>{show(`<h2>Расторгнуть контракт?</h2><p>Нужно заплатить ${esc(S.team.org)} неустойку ${fmt(S.team.buy)} €. Ты станешь соло-игроком.</p><div class="row end"><button class="ghost" data-a="close">Отмена</button><button class="pri" data-a="breakOk" ${S.money<S.team.buy?'disabled':''}>Расторгнуть</button></div>`)};
+H.breakOk=()=>{S.money-=S.team.buy;log(`Ушёл из ${S.team.org}`,'b');S.team=null;hide()};
+
+const STAFF={coach:{n:'Тренер',p:2000,d:'Сила состава +6, тактика растёт быстрее'},analyst:{n:'Аналитик',p:1500,d:'Сила состава +4'},manager:{n:'Менеджер',p:1000,d:'Спонсоры: +300 € в месяц'},scout:{n:'Поиск игроков',p:3000,d:'Новый игрок в состав: сила +5'}};
+const ownLv=r=>r>=88?6:r>=76?5:r>=60?4:3;
+H.ownTeam=()=>{S.money-=5000;S.team={own:1,org:`Team ${S.nick}`,lv:3,rat:48,sal:0,bonus:0,share:50,req:0,buy:0,end:1e9,staff:{}};S.offer=null;log(`Ты основал свою команду: Team ${S.nick}!`,'y');render()};
+H.hire=k=>{const t=S.team,x=STAFF[k];S.money-=x.p;if(k==='scout')t.rat=Math.min(95,t.rat+5);else{t.staff[k]=1;if(k==='coach')t.rat+=6;if(k==='analyst')t.rat+=4;if(k==='manager')t.sal=300}t.lv=ownLv(t.rat);log(`${x.n}: сила состава ${Math.round(t.rat)}, уровень — ${TL[t.lv].n}`,'g');render()};
+/* ---------- магазин ---------- */
+H.shop=()=>{const own=PH[S.phone];
+ show(`<h2>Магазин</h2><p class="mut">Баланс: <b>${fmt(S.money)} €</b>. Старый телефон продаётся за 40% цены при покупке нового.</p><h3>Устройство</h3><div class="tl">${Object.entries(PH).map(([k,p])=>`<div class="ti"><div><b>${p.n}</b><small>Комфорт +${p.c}${p.p?' · '+fmt(p.p)+' €':''}</small></div>${k===S.phone?'<span class="good">Твой</span>':`<button data-a="buyP" data-v="${k}" ${S.money<p.p||p.p<=own.p?'disabled':''}>Купить</button>`}</div>`).join('')}</div>
+ <h3 style="margin-top:14px">Аксессуары</h3><div class="tl">${Object.entries(IT).map(([k,p])=>`<div class="ti"><div><b>${p.n}</b><small>${p.d} · ${p.p} €</small></div>${S.items.includes(k)?'<span class="good">Есть</span>':`<button data-a="buyI" data-v="${k}" ${S.money<p.p||(k==='head'&&S.items.includes('prohead'))?'disabled':''}>Купить</button>`}</div>`).join('')}
+ <div class="ti"><div><b>Ремонт и замена батареи</b><small>Состояние телефона ${S.cond}%. Ниже 40% — комфорт −5 · 30 €</small></div><button data-a="repair" ${S.cond>=100||S.money<30?'disabled':''}>Починить</button></div></div><div class="row end"><button class="pri" data-a="close">Закрыть</button></div>`)};
+H.buyP=k=>{const p=PH[k],sell=Math.round(PH[S.phone].p*.4);S.money+=sell-p.p;log(`Куплен ${p.n}${sell?`, старый продан за ${sell} €`:''}`,'g');S.phone=k;S.cond=100;H.shop()};
+H.buyI=k=>{S.money-=IT[k].p;S.items.push(k);log(`Куплено: ${IT[k].n}`,'g');H.shop()};
+H.repair=()=>{S.money-=30;S.cond=100;log('Телефон починен');H.shop()};
+
+/* ---------- события ---------- */
+function events(){const L=[];
+ L.push([3,()=>({t:'Токсичный тиммейт',x:'В пабе тиммейт весь матч орёт в микрофон и винит тебя в каждом раунде.',o:[['Замьютить',()=>'Ты спокойно доиграл.'],['Ответить ему',()=>{S.st.men=cl(S.st.men-5,0,100);return 'Перепалка выбила из колеи. Ментал −5.'}],['Успокоить команду',()=>{gain('team',1.5);S.st.men=cl(S.st.men-1,0,100);return 'Ты взял коммуникацию на себя. Командная игра растёт.'}]]})]);
+ if(S.fol>=150){const p=Math.round(20+S.fol*.05);L.push([2,()=>({t:'Спонсор',x:`Магазин аксессуаров предлагает ${fmt(p)} € за рекламную интеграцию на стриме.`,o:[['Согласиться (1 час)',()=>{S.money+=p;S.earned+=p;S.time-=60;S.fol=Math.round(S.fol*.99);return `+${fmt(p)} €. Пара зрителей ушла из-за рекламы.`}],['Отказаться',()=>'Ты бережёшь доверие аудитории.']]})])}
+ L.push([2,()=>{const f=RI(50,300)+Math.round(S.fame*20);return {t:'Вирусный клип',x:'Твой флик через дым разлетелся по соцсетям.',o:[['Круто!',()=>{S.fol+=f;S.fame=cl(S.fame+3,0,100);return `+${fmt(f)} подписчиков, слава +3.`}]]}}]);
+ if(S.elo>=1300)L.push([1,()=>({t:'Обвинение в читах',x:'После твоего ace в комментариях пишут, что ты играешь с софтом.',o:[['Стрим с камерой на руки (2 часа)',()=>{S.time-=120;S.fame=cl(S.fame+2,0,100);S.fol+=RI(30,120);return 'Все увидели, что ты чист. Слава +2.'}],['Игнорировать',()=>{S.fame=cl(S.fame-5,0,100);S.st.men=cl(S.st.men-3,0,100);if(S.team&&Math.random()<.3){const f=Math.max(20,Math.round(S.team.sal*.1));S.money-=f;return `Слухи росли, команда оштрафовала на ${f} €. Слава −5.`}return 'Слухи подпортили репутацию. Слава −5.'}]]})]);
+ if(S.lastTrain>=6||Math.random()<.15)L.push([S.lastTrain>=6?4:1,()=>({t:'Травма кисти',x:'Запястье ноет после вчерашних тренировок.',o:[['К врачу — 60 €',()=>{if(S.money<60){S.inj=3;return 'Денег не хватило. Травма на 3 дня.'}S.money-=60;S.inj=1;return 'Врач наложил тейп. Восстановишься за день.'}],['Терпеть',()=>{S.inj=3;S.st.men=cl(S.st.men-2,0,100);return 'Аим-тренировки недоступны 3 дня, в матчах −15%.'}]]})]);
+ if(!S.items.includes('cool'))L.push([2,()=>({t:'Перегрев телефона',x:'Жара, телефон греется и сбрасывает FPS.',o:[['Купить кулер — 40 €',()=>{if(S.money<40){S.today.heat=1;return 'Денег нет. Сегодня в матчах −10%.'}S.money-=40;S.items.push('cool');return 'Кулер установлен, перегрева больше не будет.'}],['Играть так',()=>{S.today.heat=1;return 'Сегодня в матчах −10%.'}]]})]);
+ if(!S.items.includes('router'))L.push([2,()=>({t:'Отключение интернета',x:'Провайдер «на профилактике». Пропало 2 часа.',o:[['Ждать',()=>{S.time-=120;return 'Потеряно 2 часа.'}],['Купить игровой роутер — 120 €',()=>{if(S.money<120){S.time-=120;return 'Денег не хватило. Потеряно 2 часа.'}S.money-=120;S.items.push('router');return 'Роутер стоит, связь стабильная.'}]]})]);
+ L.push([1,()=>({t:'Семья',x:'Родные зовут на день за город.',o:[['Поехать',()=>{S.time=Math.max(0,S.time-360);S.st.men=cl(S.st.men+8,0,100);S.burn=cl(S.burn-15,0,100);return 'Отдохнул душой. Ментал +8, выгорание −15.'}],['Остаться тренироваться',()=>{S.st.men=cl(S.st.men-2,0,100);return 'Ментал −2.'}]]})]);
+ if(S.team)L.push([2,()=>({t:'Буткемп',x:`${S.team.org} собирает состав на интенсив.`,o:[['Ехать (4 часа)',()=>{S.time=Math.max(0,S.time-240);S.energy=cl(S.energy-20,0,S.maxE);const a=gain('team',2),b=gain('tac',1.2);S.weekTrain+=3;return `Командная игра +${a.toFixed(1)}, тактика +${b.toFixed(1)}. Засчитано 3 тренировки.`}],['Пропустить',()=>{S.st.men=cl(S.st.men-1,0,100);return 'Тренер недоволен.'}]]})]);
+ if(S.fol>=300)L.push([1,()=>({t:'Совместный стрим',x:'Известный стример зовёт тебя на совместную трансляцию.',o:[['Пойти (2 часа)',()=>{S.time-=120;const f=RI(100,400)+Math.round(S.fol*.05);S.fol+=f;S.fame=cl(S.fame+1,0,100);return `+${fmt(f)} подписчиков.`}],['Нет времени',()=>'Ок.']]})]);
+ if(S.team&&S.role!=='igl')L.push([2,()=>({t:'Конфликт с капитаном',x:`Капитан ${S.team.org} при всех разнёс твою игру на разборе.`,o:[['Принять критику',()=>{const g=gain('tac',1);S.st.men=cl(S.st.men-2,0,100);return `Тактика +${g.toFixed(1)}, ментал −2.`}],['Спорить',()=>{if(Math.random()<.5){gain('team',-0);S.st.men=cl(S.st.men+2,0,100);return 'Ты оказался прав, тебя стали слушать. Ментал +2.'}S.st.team=cl(S.st.team-3,0,100);return 'Ссора. Командная игра −3.'}]]})]);
+ if(S.team&&!S.team.own&&!S.offer&&S.team.lv<6&&S.fame>=TL[S.team.lv+1].fame)L.push([2,()=>{const L2=S.team.lv+1;return {t:'Предложение от другой команды',x:'Агент шепчет: организация уровнем выше следит за тобой.',o:[['Послушать',()=>{S.offer=makeOffer(L2);Q.push(()=>H.showOffer());return `${S.offer.org} готовы предложить контракт.`}],['Я верен команде',()=>{S.st.team=cl(S.st.team+1,0,100);return 'Команда оценила лояльность.'}]]}}]);
+ const tot=L.reduce((s,e)=>s+e[0],0);let r=Math.random()*tot;for(const e of L){r-=e[0];if(r<=0)return e[1]()}return null}
+function showEvent(ev){show(`<h2>${ev.t}</h2><p>${ev.x}</p><div class="row end">${ev.o.map((o,i)=>`<button class="${i===0?'pri':''}" data-a="evc" data-v="${i}">${o[0]}</button>`).join('')}</div>`);
+ H.evc=i=>{const out=ev.o[+i][1]();S.time=Math.max(0,S.time);log(`${ev.t}: ${out}`,'y');show(`<h2>${ev.t}</h2><p>${out}</p><div class="row end"><button class="pri" data-a="close">Ок</button></div>`)}}
+
+/* ---------- сон и новый день ---------- */
+H.sleep=()=>{let notes=[];
+ if(S.energy<20)S.burn+=8;if(S.trainToday>=6)S.burn+=6;S.burn=cl(S.burn-4,0,100);
+ const rent=S.team&&S.team.lv>=4?0:3;S.money-=rent;S.lastTrain=S.trainToday;
+ S.day++;S.trainToday=0;S.today={};newQuests();S.time=960;S.energy=cl(S.maxE-Math.floor(S.burn/4),10,S.maxE);if(S.inj)S.inj--;
+ if(S.money<0){S.st.men=cl(S.st.men-2,0,100);notes.push(['Долги давят: ментал −2','b'])}
+ if(S.burn>=70)notes.push(['Выгорание! Тренировки дают на 30% меньше. Отдыхай.','b']);
+ if(S.team){const t=S.team;
+  if(S.day%30===0&&t.sal){S.money+=t.sal;S.earned+=t.sal;notes.push([`Зарплата от ${t.org}: +${fmt(t.sal)} €`,'g'])}
+  if(t.staff&&t.staff.coach)gain('tac',.15);if(S.day%7===1){if(S.weekTrain<t.req){const f=Math.max(20,Math.round(t.sal*.1));S.money-=f;S.st.men=cl(S.st.men-3,0,100);notes.push([`Недобор тренировок (${S.weekTrain}/${t.req}): штраф ${f} €`,'b'])}S.weekTrain=0}
+  if(S.day>=t.end){Q.push(()=>show(`<h2>Контракт закончился</h2><p>${esc(t.org)} предлагает продлить на 6 месяцев с зарплатой ${fmt(Math.round(t.sal*1.1))} €.</p><div class="row end"><button class="ghost" data-a="freeA">Стать свободным агентом</button><button class="pri" data-a="renew">Продлить</button></div>`));
+   H.renew=()=>{t.sal=Math.round(t.sal*1.1);t.end=S.day+180;log(`Контракт с ${t.org} продлён`,'y');hide()};H.freeA=()=>{log(`Контракт с ${t.org} завершён`);S.team=null;hide()}}}
+ else if(S.day%7===1)S.weekTrain=0;
+ notes.forEach(n=>log(n[0],n[1]));
+ log(`Новый день. Энергия ${Math.round(S.energy)}.${rent?` Расходы на жизнь −${rent} €.`:''}`);
+ if(S.burn>=85)Q.push(()=>showEvent({t:'Выгорание',x:'Ты не можешь заставить себя открыть игру. Тело и голова просят паузы.',o:[['Взять выходной',()=>{S.time=0;S.burn=cl(S.burn-30,0,100);S.st.men=cl(S.st.men+5,0,100);return 'День без игры. Выгорание −30.'}],['Работать через силу',()=>{S.st.men=cl(S.st.men-8,0,100);return 'Ментал −8.'}]]}));
+ else if(Math.random()<.35){const ev=events();if(ev)Q.push(()=>showEvent(ev))}
+ maybeOffer(false);render();if(Q.length)Q.shift()()};
+
+/* ---------- меню, концовки ---------- */
+H.menu=()=>{show(`<h2>Меню</h2><table><tr><td>Пиковый ELO</td><td>${S.peak} (${rankOf(S.peak)})</td></tr><tr><td>Матчи</td><td>${S.w} побед / ${S.l} поражений</td></tr><tr><td>Заработано</td><td>${fmt(S.earned)} €</td></tr><tr><td>Трофеи</td><td>${S.trophies.length}</td></tr></table>${S.trophies.length?`<ol>${S.trophies.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
+ <div class="row end"><button class="ghost" data-a="newGame">Новая игра</button><button data-a="retire">Завершить карьеру</button><button class="pri" data-a="close">Назад</button></div>`)};
+H.newGame=()=>show(`<h2>Начать заново?</h2><p>Текущая карьера будет удалена.</p><div class="row end"><button class="ghost" data-a="close">Отмена</button><button class="pri" data-a="reset">Начать заново</button></div>`);
+H.reset=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}stopG();creation()};
+H.retire=()=>{const maj=S.trophies.some(t=>t.startsWith('Major'));ending(maj?'legend':(S.team&&S.team.own)||(S.st.tac>=75&&S.peak>=1900)?'coach':S.fol>=1000000?'streamer':'retire')};
+const ENDS={legend:['Легенда киберспорта','Твоё имя вписано в историю. Клипы с твоими клатчами пересматривают новички, а свитер с твоим ником висит в зале славы.'],coach:['Тренер','Ты знаешь игру лучше многих. Теперь ты тренируешь собственную команду, ведёшь молодой состав и учишь их тому, через что прошёл сам.'],streamer:['Стример','Миллион подписчиков остался с тобой. Ты стримишь каждый вечер, а чат кричит «ещё один клатч!».'],retire:['Ранняя пенсия','Профессиональная сцена оказалась жёсткой. Но этот путь научил тебя дисциплине, и ты всегда можешь вернуться.']};
+function ending(k){const e=ENDS[k];S.ended=k;log(`Финал карьеры: ${e[0]}`,'y');save();
+ show(`<h2 class="gold">${e[0]}</h2><p>${e[1]}</p><table><tr><td>Дней карьеры</td><td>${S.day}</td></tr><tr><td>Пиковый ELO</td><td>${S.peak}</td></tr><tr><td>Трофеи</td><td>${S.trophies.length}</td></tr><tr><td>Подписчики</td><td>${fmt(S.fol)}</td></tr><tr><td>Заработано</td><td>${fmt(S.earned)} €</td></tr></table><div class="row end"><button class="pri" data-a="reset">Новая карьера</button></div>`)}
+
+S=load();if(!S||S.ended)creation();else render();
+}
+</script>
+</body></html>
