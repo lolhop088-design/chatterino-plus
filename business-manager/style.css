@@ -668,3 +668,47 @@ th { font-family: var(--f-sans); font-weight: 600; }
   #toasts { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); }
   .toast.out { transform: translateY(8px); }
 }
+
+/* ===== v5.1 ===== */
+/* іконки в кольорових кружечках (замість емодзі) */
+.hico { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; color: #fff; background: var(--ic, #4d84ff); box-shadow: 0 2px 8px color-mix(in srgb, var(--ic, #4d84ff) 45%, transparent); font-style: normal; vertical-align: middle; flex: none; }
+.hico.big { width: 40px; height: 40px; border-radius: 12px; }
+.htxt b { display: flex; align-items: center; gap: 8px; }
+.htxt b > span { display: inline-flex; }
+.hlogo .hcrown { color: var(--gold); display: inline-flex; filter: drop-shadow(0 2px 6px rgba(232,178,58,.45)); }
+.hicons button { color: var(--accent); display: inline-flex; align-items: center; justify-content: center; position: relative; }
+.hicons button:nth-child(2) { color: var(--gold); }
+.hicons button:nth-child(3) { color: var(--muted); }
+.hmoney .hmi { color: var(--gold); display: inline-flex; }
+.hmoney > div:first-child .hmi { color: #3fcf8e; }
+.hmini .hico.big { margin-right: 2px; }
+
+/* шапка на телефоні: 1 ряд — компанія і готівка, 2 ряд — час і швидкість */
+@media (max-width: 760px) {
+  #topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand cash" "clock speed"; align-items: center; gap: 6px 10px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); }
+  #topbar .brand { grid-area: brand; min-width: 0; max-width: none; }
+  #topbar .brand b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  #topbar .cash:not(.hide-sm) { grid-area: cash; text-align: right; }
+  #topbar .cash.hide-sm { display: none; }
+  #topbar .clock { grid-area: clock; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; white-space: nowrap; }
+  #topbar .clock span { font-size: 11px; color: var(--muted); }
+  #topbar .speed { grid-area: speed; }
+  #topbar .speed button { min-width: 36px; height: 30px; padding: 0 6px; font-size: 12px; }
+}
+/* меню «Ще»: контрастна шторка і кольорові іконки */
+#modal.as-sheet { background: rgba(3,8,20,.62); }
+.mtile .mic { width: 40px; height: 40px; border-radius: 12px; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.mtile .mic.gold { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #modal.as-sheet .modal-card { background: #13254a; box-shadow: 0 -12px 40px rgba(0,0,0,.6); border-top: 1px solid rgba(255,255,255,.08); }
+  :root:not([data-theme="light"]) .mtile { background: #1d3463; border: 1px solid rgba(255,255,255,.07); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  :root:not([data-theme="light"]) .mtile .mic { color: #7fa8ff; background: rgba(127,168,255,.16); }
+  :root:not([data-theme="light"]) .mtile .mic.gold { color: #f0c04e; background: rgba(240,192,78,.16); }
+  :root:not([data-theme="light"]) .msheet .grab { background: rgba(255,255,255,.25); }
+}
+:root[data-theme="dark"] #modal.as-sheet .modal-card { background: #13254a; border-top: 1px solid rgba(255,255,255,.08); }
+:root[data-theme="dark"] .mtile { background: #1d3463; border: 1px solid rgba(255,255,255,.07); }
+:root[data-theme="dark"] .mtile .mic { color: #7fa8ff; background: rgba(127,168,255,.16); }
+
+.hcat .hico svg, .hmini .hico svg { position: static; inset: auto; width: 18px; height: 18px; }
+.hmini .hico.big svg { width: 22px; height: 22px; }

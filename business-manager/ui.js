@@ -926,7 +926,7 @@ function startPrompt(canCancel) {
 
 // ================= Дії =================
 const ACT = {
-  nav: (d) => { state.ui.view = d.v; state.ui.tab = null; hideModal(); document.getElementById('main').scrollTop = 0; window.scrollTo(0, 0); },
+  nav: (d) => { state.ui.view = d.v; state.ui.tab = null; hideModal(); document.getElementById('main').scrollTop = 0; window.scrollTo(0, 0); state.ui._navAt = Date.now(); },
   more: () => showModal(`<h2>Розділи</h2><div class="moregrid">${NAV.map(([id, ic, n]) => `<button data-act="nav" data-v="${id}"><span>${ic}</span>${n}</button>`).join('')}</div><div class="row end"><button class="btn" data-act="modalClose">Закрити</button></div>`),
   speed: (d) => setSpeed(+d.v),
   selLot: (d) => { state.ui.lot = d.id || null; if (d.id && !use3D()) setTimeout(() => { const p = document.getElementById('lotpanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
