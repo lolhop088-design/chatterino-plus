@@ -92,3 +92,8 @@ render = function (force = true) {
     other: () => W(sky('no', '#3a2a5c', '#0b1b3a') + `<polygon points="100,0 130,140 70,140" fill="#f6d77a" opacity=".08"/>${Array.from({ length: 4 }, (r) => r).map((_, r) => Array.from({ length: 8 }, (_, c) => `<rect x="${44 + c * 14}" y="${98 + r * 10}" width="14" height="10" fill="${(r + c) % 2 ? '#1d3463' : '#e9eef8'}" opacity=".9"/>`).join('')).join('')}<path d="M80 96 l0 -20 q-6 -4 -2 -12 q6 -6 12 0 q4 8 -2 12 l0 20 z" fill="url(#nog)"/><path d="M118 96 l0 -16 l-6 -10 l8 -6 l6 4 l6 -4 l2 10 l-6 6 l0 16 z" fill="#2a4a86"/><circle cx="160" cy="110" r="13" fill="#fff"/><path d="M160 98 l5 6 -5 5 -5 -5 Z M147 110 l6 -3 3 6 -5 4 Z M173 110 l-6 -3 -3 6 5 4 Z" fill="#0b1b3a"/><path d="M156 22 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2 Z" fill="url(#nog)"/><rect x="20" y="34" width="44" height="32" rx="3" fill="#eef2fa" transform="rotate(-10 42 50)"/>${Array.from({ length: 4 }, (_, i) => `<rect x="25" y="${40 + i * 6}" width="${i ? 32 : 24}" height="${i ? 2 : 4}" fill="#5b6b8a" transform="rotate(-10 42 50)"/>`).join('')}`),
   });
 })();
+
+// ---------- Ілюстрації плиток, намальовані в Google Stitch (без прапорів і людей) ----------
+for (const k of ['business', 'economy', 'state', 'city', 'dev', 'other']) {
+  ILL[k] = () => `<svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice"><rect width="200" height="140" fill="#0b1b3a"/><image href="img/tile-${k}.webp" x="0" y="0" width="200" height="140" preserveAspectRatio="xMidYMid slice"/></svg>`;
+}
