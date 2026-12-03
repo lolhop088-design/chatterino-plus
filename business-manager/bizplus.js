@@ -170,6 +170,7 @@ HQ_RUN.turnaround = function () {
   const H = hqState(), mode = H.opts.taMode || 'fix', days = H.opts.taDays || 14;
   const acted = [];
   for (const b of [...state.biz]) {
+    if (b.lease) continue; // зданою точкою керує дочірня
     if (b.type === 'dealership' || ceoRuns(b) || !b.history || b.history.length < days || state.day - b.opened < days + 7) continue;
     const loss = sum(b.history.slice(-days), (h) => h.profit);
     if (loss >= 0) { b.ta = 0; continue; }
