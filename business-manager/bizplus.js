@@ -239,7 +239,7 @@ HQ_RUN.industry2 = function () {
     }
   }
   if (!best) { if (state.day % 30 === 0) hqLog('industry2', `немає вільних ділянок чи бюджету для: ${kinds.slice(0, 3).map((k) => FACILITIES[k].name).join(', ')}`); return; }
-  const n0 = state.fac.length; openFacility(best.l.id, best.k);
+  const n0 = state.fac.length; openFacility(best.l.id, best.k, true);
   if (state.fac.length === n0) return;
   const f = state.fac[state.fac.length - 1];
   const g = forGood[best.k]; if (g) { const r = FACILITIES[best.k].recipes.find((x) => x.out === g); if (r) f.recipe = r.id; }
@@ -263,7 +263,7 @@ function bankAutoDaily() {
     const cost = facSetupCost('bankbranch', l) + lotRent(l) * 7;
     if (B.capital - cost < B.loans * 0.12) { B.autoMsg = 'капіталу банку замало для нового відділення — інвестуйте в банк'; return; }
     B.capital -= cost; book('bankCapital', cost);
-    const n0 = state.fac.length; openFacility(l.id, 'bankbranch');
+    const n0 = state.fac.length; openFacility(l.id, 'bankbranch', true);
     if (state.fac.length > n0) { const f = state.fac[state.fac.length - 1]; f.manager = true; if (typeof agencyFill === 'function' && state.cash > agencyCost([f]) * 3) agencyFill([f], true); else managerHire(f, maxStaff(f)); B.autoMsg = `відкрито відділення: ${CITIES[cid].name}`; news(`🏦 ${B.name} відкриває відділення в місті ${CITIES[cid].name}.`, 'corp', 'good'); }
     else { B.capital += cost; book('bankCapital', -cost); }
     return; // одне відділення за тиждень
@@ -278,7 +278,7 @@ function carAutoDaily() {
   // 1) завод
   if (!plants.length) {
     const l = state.lots.filter((x) => !x.owner && !x.npc && DMAP[x.district].zone === 'industry' && state.unlocked[lotCityId(x)] && FACILITIES.carplant.sizes.includes(x.size))[0];
-    if (l && freeCash() > (facSetupCost('carplant', l) + lotRent(l) * 7) * 2) { openFacility(l.id, 'carplant'); const f = state.fac[state.fac.length - 1]; if (f && f.kind === 'carplant') { f.manager = true; f.autoBuy = true; if (typeof agencyFill === 'function') agencyFill([f], true); log2(`збудовано автозавод (${CITIES[lotCityId(l)].name})`); } }
+    if (l && freeCash() > (facSetupCost('carplant', l) + lotRent(l) * 7) * 2) { openFacility(l.id, 'carplant', true); const f = state.fac[state.fac.length - 1]; if (f && f.kind === 'carplant') { f.manager = true; f.autoBuy = true; if (typeof agencyFill === 'function') agencyFill([f], true); log2(`збудовано автозавод (${CITIES[lotCityId(l)].name})`); } }
     else A.msg = 'потрібна велика (XL) промислова ділянка й удвічі більше грошей, ніж коштує завод';
     return;
   }

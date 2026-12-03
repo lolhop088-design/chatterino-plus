@@ -149,7 +149,7 @@ function buildFacilitiesDaily() {
       }
     }
     if (!best) continue;
-    const n0 = state.fac.length; openFacility(best.l.id, best.k);
+    const n0 = state.fac.length; openFacility(best.l.id, best.k, true);
     if (state.fac.length > n0) { const f = state.fac[state.fac.length - 1]; s.spent += best.cost; f.manager = true; f.autoBuy = true; managerHire(f, maxStaff(f)); subLog(s, `збудовано ${FACILITIES[best.k].name} (${CITIES[lotCityId(best.l)].name}) за ${moneyK(best.cost)}`); }
   }
 }

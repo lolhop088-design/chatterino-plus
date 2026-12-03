@@ -404,7 +404,7 @@ function deliverOrders() {
 
 // ================= Виробництво =================
 function facSetupCost(kind, lot) { return Math.round(FACILITIES[kind].setup * (SIZES[lot.size].setup / 2) * priceAtLot(lot)); }
-function openFacility(lotId, kind) {
+function openFacility(lotId, kind, silent) {
   const lot = lotById(lotId), F = FACILITIES[kind];
   if (!lot || lot.npc || lot.owner) return;
   if (!F.sizes.includes(lot.size)) return toast('Розмір ділянки не підходить.', 'bad');
@@ -421,9 +421,11 @@ function openFacility(lotId, kind) {
   ensureAutoSell(f);
   if (state.flags.autoManagers) f.manager = true;
   log(`Збудовано: ${F.name} (${DMAP[lot.district].name}) за ${money(cost)}.`, 'good');
-  toast(`${F.icon} ${F.name} готовий! Наймайте персонал.`, 'good');
   checkAchievements();
+  if (silent) return f; // будує штаб/автопілот — екран гравця не перемикаємо
+  toast(`${F.icon} ${F.name} готовий! Наймайте персонал.`, 'good');
   Object.assign(state.ui, { view: 'fac', facId: f.id, tab: 'overview', lot: null });
+  return f;
 }
 // Нове підприємство за замовчуванням продає надлишок продукції на ринку (лишаючи запас на 3 дні).
 function ensureAutoSell(f) {
