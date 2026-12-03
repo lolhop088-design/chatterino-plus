@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Меню«Ще»</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --color-chart-1: var(--chart-1);
+        --color-chart-2: var(--chart-2);
+        --color-chart-3: var(--chart-3);
+        --color-chart-4: var(--chart-4);
+        --color-chart-5: var(--chart-5);
+
+        --font-sans: var(--font-sans);
+        --font-heading: var(--font-heading, var(--font-sans));
+        --font-serif: var(--font-serif);
+        --font-mono: var(--font-mono);
+      }
+
+      @theme {
+        --radius-xs: calc(var(--radius) - 8px);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --radius-2xl: calc(var(--radius) + 8px);
+        --radius-3xl: calc(var(--radius) + 16px);
+        --radius-4xl: calc(var(--radius) + 24px);
+      }
+
+      * {
+        corner-shape: var(--shape, round);
+      }
+
+      .rounded-full,
+      .rounded-none,
+      .rounded-t-full,
+      .rounded-t-none,
+      .rounded-r-full,
+      .rounded-r-none,
+      .rounded-b-full,
+      .rounded-b-none,
+      .rounded-l-full,
+      .rounded-l-none,
+      .rounded-s-full,
+      .rounded-s-none,
+      .rounded-e-full,
+      .rounded-e-none,
+      .rounded-tl-full,
+      .rounded-tl-none,
+      .rounded-tr-full,
+      .rounded-tr-none,
+      .rounded-bl-full,
+      .rounded-bl-none,
+      .rounded-br-full,
+      .rounded-br-none,
+      .rounded-ss-full,
+      .rounded-ss-none,
+      .rounded-se-full,
+      .rounded-se-none,
+      .rounded-es-full,
+      .rounded-es-none,
+      .rounded-ee-full,
+      .rounded-ee-none {
+        corner-shape: round;
+      }
+
+      @utility rounded-* {
+        border-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-t-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-r-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-b-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-l-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tl-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tr-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-bl-* {
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-br-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-s-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-e-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ss-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-se-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-es-* {
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ee-* {
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+
+      @layer base {
+        * {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-destructive-foreground: var(--destructive-foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --radius-xs: calc(var(--radius) - 8px);
+          --radius-sm: calc(var(--radius) - 4px);
+          --radius-md: calc(var(--radius) - 2px);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) + 4px);
+          --radius-2xl: calc(var(--radius) + 8px);
+          --radius-3xl: calc(var(--radius) + 16px);
+          --radius-4xl: calc(var(--radius) + 24px);
+          --font-body: var(--font-sans);
+          @apply border-border outline-ring/50;
+        }
+        body {
+          @apply bg-background text-foreground font-sans;
+        }
+      }
+
+      :root {
+        --shape: squircle;
+        --shape-multiplier: 1;
+
+        --background: #f4f6fa;
+        --foreground: #0b1b3a;
+        --primary: #2f6bff;
+        --primary-foreground: #ffffff;
+        --secondary: #0b1b3a;
+        --secondary-foreground: #ffffff;
+        --muted: #eef2f8;
+        --muted-foreground: #5b6b8a;
+        --accent: #e8b23a;
+        --accent-foreground: #0b1b3a;
+        --destructive: #e5484d;
+        --destructive-foreground: #ffffff;
+        --card: #ffffff;
+        --card-foreground: #0b1b3a;
+        --popover: #ffffff;
+        --popover-foreground: #0b1b3a;
+        --border: #e3e9f2;
+        --input: #ffffff;
+        --ring: #2f6bff;
+        --chart-1: #e8b23a;
+        --chart-2: #2f6bff;
+        --chart-3: #1fa971;
+        --chart-4: #e5484d;
+        --chart-5: #5b6b8a;
+
+        --font-sans: "Golos Text", sans-serif;
+        --font-heading: "Manrope", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        --radius: 1rem;
+      }
+
+      @supports (corner-shape: squircle) {
+        :root {
+          --shape-multiplier: 2.5;
+        }
+      }
+
+      /* Prevent layout shift for icons without explicit dimensions */
+      iconify-icon:not([width]):not([height]) {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+      }
+
+      /* Hide scrollbars */
+      *,
+      *::before,
+      *::after {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <style>
+      /*! tailwindcss v4.1.18 | MIT License | https://tailwindcss.com */
+      body {
+        font-family: var(--font-sans);
+        background: var(--background);
+        color: var(--foreground);
+        -webkit-font-smoothing: antialiased;
+      }
+      .font-heading,
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-heading);
+      }
+      .num {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .card {
+        background: var(--card);
+        color: var(--card-foreground);
+        border-radius: 16px;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 8px 24px rgba(11, 27, 58, 0.08);
+      }
+      .hero-navy {
+        background: linear-gradient(160deg, #0b1b3a 0%, #17356b 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        box-shadow:
+          0 2px 4px rgba(11, 27, 58, 0.12),
+          0 16px 32px rgba(11, 27, 58, 0.22);
+      }
+      .tile {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(160deg, #0b1b3a 0%, #17356b 100%);
+        color: #ffffff;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.08),
+          0 8px 20px rgba(11, 27, 58, 0.14);
+      }
+      .tile-scrim {
+        background: linear-gradient(
+          to top,
+          rgba(11, 27, 58, 0.92) 0%,
+          rgba(11, 27, 58, 0.55) 45%,
+          rgba(11, 27, 58, 0) 75%
+        );
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9999px;
+        background: var(--card);
+        color: var(--muted-foreground);
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: 14px;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(11, 27, 58, 0.06);
+      }
+      .pill[aria-selected="true"],
+      .pill.is-active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 4px 12px rgba(47, 107, 255, 0.28);
+      }
+      .pill-scroll {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .pill-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .pill-scroll > * {
+        flex: 0 0 auto;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 9999px;
+        background: var(--muted);
+        gap: 2px;
+      }
+      .seg-item {
+        min-width: 40px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted-foreground);
+      }
+      .seg-item.is-active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 2px 8px rgba(47, 107, 255, 0.3);
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 9999px;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 15px;
+        box-shadow: 0 4px 14px rgba(232, 178, 58, 0.35);
+      }
+      .btn-small {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--primary);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 13px;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 4px 10px rgba(11, 27, 58, 0.08);
+      }
+      .xp-track {
+        position: relative;
+        height: 8px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.15);
+        overflow: hidden;
+      }
+      .xp-fill {
+        position: relative;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #c98f1e 0%, #e8b23a 55%, #f6d77a 100%);
+        overflow: hidden;
+      }
+      .xp-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -40%;
+        width: 40%;
+        background: linear-gradient(
+          100deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.55) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        animation: xp-shimmer 4s ease-in-out infinite;
+      }
+      @keyframes xp-shimmer {
+        0% {
+          transform: translateX(0);
+        }
+        60%,
+        100% {
+          transform: translateX(340%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xp-fill::after {
+          animation: none;
+        }
+      }
+      .tabbar {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        padding: 0 6px;
+        border-radius: 20px;
+        background: #0b1b3a;
+        box-shadow: 0 12px 28px rgba(11, 27, 58, 0.35);
+      }
+      .tab {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: rgba(255, 255, 255, 0.6);
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .tab-icon {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tab.is-active {
+        color: #ffffff;
+      }
+      .tab.is-active .tab-icon {
+        background: var(--primary);
+        box-shadow:
+          0 0 0 1px rgba(232, 178, 58, 0.35),
+          0 0 18px 4px rgba(232, 178, 58, 0.45);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 6px 16px rgba(11, 27, 58, 0.06);
+      }
+      .row.is-own {
+        background: #0b1b3a;
+        color: #ffffff;
+        box-shadow:
+          inset 4px 0 0 var(--accent),
+          0 8px 20px rgba(11, 27, 58, 0.22);
+      }
+      .delta-up {
+        color: #1fa971;
+      }
+      .delta-down {
+        color: #e5484d;
+      }
+      .tower-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="relative min-h-screen bg-background text-foreground pb-32">
+      <div class="px-4 pt-4 opacity-40" aria-hidden>
+        <p class="text-[12px] font-medium text-muted-foreground">Коваль Груп</p>
+        <p class="num mt-1 text-[20px] text-foreground">$49.9 млн</p>
+      </div>
+      <div class="absolute inset-0 bg-[#0B1B3A]/45" aria-hidden></div>
+      <section
+        class="absolute inset-x-0 bottom-0 max-h-[84%] overflow-y-auto rounded-t-[20px] bg-background px-4 pb-32 pt-3 shadow-[0_-12px_32px_rgba(11,27,58,0.25)]"
+        aria-label="Меню «Ще»"
+      >
+        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-border"></div>
+        <h1
+          class="font-heading text-[22px] font-extrabold leading-tight tracking-tight text-foreground"
+        >
+          Ще
+        </h1>
+        <div class="mt-4 flex flex-col gap-5">
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Імперія</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:house-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Головна</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:buildings-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Імперія</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:squares-four-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Огляд</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:city-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Місто</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:trophy-fill"
+                  class="text-accent"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Досягнення</span
+                ></a
+              >
+            </div>
+          </div>
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Бізнес</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:briefcase-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Бізнес</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:building-office-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Корпорація</span
+                ></a
+              >
+            </div>
+          </div>
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Гроші й ринок</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:coins-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Фінанси</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:crown-fill"
+                  class="text-accent"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Топ компаній</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:sword-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Конкуренція</span
+                ></a
+              >
+            </div>
+          </div>
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Світ</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:globe-hemisphere-west-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Світ і міста</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:newspaper-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Новини</span
+                ></a
+              >
+            </div>
+          </div>
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Влада й вплив</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:bank-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Влада</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:megaphone-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Вплив</span
+                ></a
+              >
+            </div>
+          </div>
+          <div>
+            <h2 class="font-heading mb-2 text-[15px] font-bold text-foreground">Особисте</h2>
+            <div class="grid grid-cols-4 gap-2">
+              <a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:user-circle-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Особисте</span
+                ></a
+              ><a href="#" class="card flex flex-col items-center gap-1.5 px-1 py-3"
+                ><iconify-icon
+                  icon="ph:game-controller-fill"
+                  class="text-primary"
+                  width="24"
+                  height="24"
+                ></iconify-icon
+                ><span class="text-center text-[12px] font-medium leading-tight text-foreground"
+                  >Гра</span
+                ></a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <nav class="tabbar z-10" aria-label="Нижня навігація">
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:house" width="20" height="20"></iconify-icon></span
+          ><span>Головна</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:user-circle" width="20" height="20"></iconify-icon></span
+          ><span>Профіль</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:chart-bar" width="20" height="20"></iconify-icon></span
+          ><span>Статистика</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:trophy" width="20" height="20"></iconify-icon></span
+          ><span>Досягнення</span>
+        </div>
+        <div class="tab is-active">
+          <span class="tab-icon"
+            ><iconify-icon
+              icon="ph:dots-three-circle-fill"
+              width="20"
+              height="20"
+            ></iconify-icon></span
+          ><span>Ще</span>
+        </div>
+      </nav>
+    </div>
+  </body>
+</html>

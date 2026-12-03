@@ -144,7 +144,7 @@ VIEWS.ranking = function () {
   const html = `<h1>🥇 Топ компаній</h1>
     <div class="kpis">${kpi('Ваше місце', '#' + me.rank, me.rank <= 3 ? 'pos' : '', `з ${all.length}${myWeek ? ` · ${myWeek > 0 ? '▲' : '▼'}${Math.abs(myWeek)} за тиждень` : ''}`)}${kpi('Ваша вартість', moneyK(me.cap), '', state.ipo ? 'ринкова капіталізація' : 'чистий капітал')}${kpi('До наступного місця', ahead ? moneyK(gap) : '—', '', ahead ? `обігнати «${esc(ahead.name)}»` : 'ви лідер 👑')}${kpi('Дочірні', subs.length, '', `прибуток ${moneyK(sum(subs, (c) => c.subToday || 0))}/день`)}</div>
     ${podium}
-    ${RH.length > 2 ? chartBox('chRank', [{ data: RH.map((x) => -x.r), color: '#e0a42a', name: 'Місце (вгору — краще)' }], RH.map((x) => String(x.d)), '📈 Ваше місце в рейтингу', (v) => '#' + Math.round(-v)) : ''}
+    ${RH.length > 2 ? chartBox('chRank', [{ data: RH.map((x) => -x.r), color: '#e0a42a', name: 'Місце (вгору — краще)' }], RH.map((x) => String(x.d)), '📈 Ваше місце в рейтингу', (v) => (v > -0.5 ? '' : '#' + Math.round(-v))) : ''}
     <div class="card"><div class="chips filter">${chips.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="rankSector" data-v="${k}">${n}</button>`).join('')}</div>
       <div class="row wrap" style="margin:6px 0"><select data-change="rankSort">${[['cap', 'за вартістю'], ['profit', 'за прибутком'], ['growth', 'за зростанням 30 днів']].map(([k, n]) => `<option value="${k}" ${sort === k ? 'selected' : ''}>Сортувати ${n}</option>`).join('')}</select>${f === 'all' && sort === 'cap' ? '<button class="btn sm" data-act="rankMe">📍 Де я?</button>' : ''}</div>
       <div class="rlist">${list || '<p class="muted">Немає компаній за цим фільтром.</p>'}</div>${pager}

@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Головна</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --color-chart-1: var(--chart-1);
+        --color-chart-2: var(--chart-2);
+        --color-chart-3: var(--chart-3);
+        --color-chart-4: var(--chart-4);
+        --color-chart-5: var(--chart-5);
+
+        --font-sans: var(--font-sans);
+        --font-heading: var(--font-heading, var(--font-sans));
+        --font-serif: var(--font-serif);
+        --font-mono: var(--font-mono);
+      }
+
+      @theme {
+        --radius-xs: calc(var(--radius) - 8px);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --radius-2xl: calc(var(--radius) + 8px);
+        --radius-3xl: calc(var(--radius) + 16px);
+        --radius-4xl: calc(var(--radius) + 24px);
+      }
+
+      * {
+        corner-shape: var(--shape, round);
+      }
+
+      .rounded-full,
+      .rounded-none,
+      .rounded-t-full,
+      .rounded-t-none,
+      .rounded-r-full,
+      .rounded-r-none,
+      .rounded-b-full,
+      .rounded-b-none,
+      .rounded-l-full,
+      .rounded-l-none,
+      .rounded-s-full,
+      .rounded-s-none,
+      .rounded-e-full,
+      .rounded-e-none,
+      .rounded-tl-full,
+      .rounded-tl-none,
+      .rounded-tr-full,
+      .rounded-tr-none,
+      .rounded-bl-full,
+      .rounded-bl-none,
+      .rounded-br-full,
+      .rounded-br-none,
+      .rounded-ss-full,
+      .rounded-ss-none,
+      .rounded-se-full,
+      .rounded-se-none,
+      .rounded-es-full,
+      .rounded-es-none,
+      .rounded-ee-full,
+      .rounded-ee-none {
+        corner-shape: round;
+      }
+
+      @utility rounded-* {
+        border-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-t-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-r-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-b-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-l-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tl-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tr-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-bl-* {
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-br-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-s-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-e-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ss-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-se-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-es-* {
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ee-* {
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+
+      @layer base {
+        * {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-destructive-foreground: var(--destructive-foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --radius-xs: calc(var(--radius) - 8px);
+          --radius-sm: calc(var(--radius) - 4px);
+          --radius-md: calc(var(--radius) - 2px);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) + 4px);
+          --radius-2xl: calc(var(--radius) + 8px);
+          --radius-3xl: calc(var(--radius) + 16px);
+          --radius-4xl: calc(var(--radius) + 24px);
+          --font-body: var(--font-sans);
+          @apply border-border outline-ring/50;
+        }
+        body {
+          @apply bg-background text-foreground font-sans;
+        }
+      }
+
+      :root {
+        --shape: squircle;
+        --shape-multiplier: 1;
+
+        --background: #f4f6fa;
+        --foreground: #0b1b3a;
+        --primary: #2f6bff;
+        --primary-foreground: #ffffff;
+        --secondary: #0b1b3a;
+        --secondary-foreground: #ffffff;
+        --muted: #eef2f8;
+        --muted-foreground: #5b6b8a;
+        --accent: #e8b23a;
+        --accent-foreground: #0b1b3a;
+        --destructive: #e5484d;
+        --destructive-foreground: #ffffff;
+        --card: #ffffff;
+        --card-foreground: #0b1b3a;
+        --popover: #ffffff;
+        --popover-foreground: #0b1b3a;
+        --border: #e3e9f2;
+        --input: #ffffff;
+        --ring: #2f6bff;
+        --chart-1: #e8b23a;
+        --chart-2: #2f6bff;
+        --chart-3: #1fa971;
+        --chart-4: #e5484d;
+        --chart-5: #5b6b8a;
+
+        --font-sans: "Golos Text", sans-serif;
+        --font-heading: "Manrope", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        --radius: 1rem;
+      }
+
+      @supports (corner-shape: squircle) {
+        :root {
+          --shape-multiplier: 2.5;
+        }
+      }
+
+      /* Prevent layout shift for icons without explicit dimensions */
+      iconify-icon:not([width]):not([height]) {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+      }
+
+      /* Hide scrollbars */
+      *,
+      *::before,
+      *::after {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <style>
+      /*! tailwindcss v4.1.18 | MIT License | https://tailwindcss.com */
+      body {
+        font-family: var(--font-sans);
+        background: var(--background);
+        color: var(--foreground);
+        -webkit-font-smoothing: antialiased;
+      }
+      .font-heading,
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-heading);
+      }
+      .num {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .card {
+        background: var(--card);
+        color: var(--card-foreground);
+        border-radius: 16px;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 8px 24px rgba(11, 27, 58, 0.08);
+      }
+      .hero-navy {
+        background: linear-gradient(160deg, #0b1b3a 0%, #17356b 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        box-shadow:
+          0 2px 4px rgba(11, 27, 58, 0.12),
+          0 16px 32px rgba(11, 27, 58, 0.22);
+      }
+      .tile {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(160deg, #0b1b3a 0%, #17356b 100%);
+        color: #ffffff;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.08),
+          0 8px 20px rgba(11, 27, 58, 0.14);
+      }
+      .tile-scrim {
+        background: linear-gradient(
+          to top,
+          rgba(11, 27, 58, 0.92) 0%,
+          rgba(11, 27, 58, 0.55) 45%,
+          rgba(11, 27, 58, 0) 75%
+        );
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9999px;
+        background: var(--card);
+        color: var(--muted-foreground);
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: 14px;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(11, 27, 58, 0.06);
+      }
+      .pill[aria-selected="true"],
+      .pill.is-active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 4px 12px rgba(47, 107, 255, 0.28);
+      }
+      .pill-scroll {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .pill-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .pill-scroll > * {
+        flex: 0 0 auto;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 9999px;
+        background: var(--muted);
+        gap: 2px;
+      }
+      .seg-item {
+        min-width: 40px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted-foreground);
+      }
+      .seg-item.is-active {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 2px 8px rgba(47, 107, 255, 0.3);
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 9999px;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 15px;
+        box-shadow: 0 4px 14px rgba(232, 178, 58, 0.35);
+      }
+      .btn-small {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--primary);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 13px;
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 4px 10px rgba(11, 27, 58, 0.08);
+      }
+      .xp-track {
+        position: relative;
+        height: 8px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.15);
+        overflow: hidden;
+      }
+      .xp-fill {
+        position: relative;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #c98f1e 0%, #e8b23a 55%, #f6d77a 100%);
+        overflow: hidden;
+      }
+      .xp-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -40%;
+        width: 40%;
+        background: linear-gradient(
+          100deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.55) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        animation: xp-shimmer 4s ease-in-out infinite;
+      }
+      @keyframes xp-shimmer {
+        0% {
+          transform: translateX(0);
+        }
+        60%,
+        100% {
+          transform: translateX(340%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xp-fill::after {
+          animation: none;
+        }
+      }
+      .tabbar {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        padding: 0 6px;
+        border-radius: 20px;
+        background: #0b1b3a;
+        box-shadow: 0 12px 28px rgba(11, 27, 58, 0.35);
+      }
+      .tab {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: rgba(255, 255, 255, 0.6);
+        font-family: var(--font-sans);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .tab-icon {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tab.is-active {
+        color: #ffffff;
+      }
+      .tab.is-active .tab-icon {
+        background: var(--primary);
+        box-shadow:
+          0 0 0 1px rgba(232, 178, 58, 0.35),
+          0 0 18px 4px rgba(232, 178, 58, 0.45);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow:
+          0 1px 2px rgba(11, 27, 58, 0.06),
+          0 6px 16px rgba(11, 27, 58, 0.06);
+      }
+      .row.is-own {
+        background: #0b1b3a;
+        color: #ffffff;
+        box-shadow:
+          inset 4px 0 0 var(--accent),
+          0 8px 20px rgba(11, 27, 58, 0.22);
+      }
+      .delta-up {
+        color: #1fa971;
+      }
+      .delta-down {
+        color: #e5484d;
+      }
+      .tower-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="relative min-h-screen bg-background text-foreground pb-32">
+      <header class="px-4 pt-4 pb-3">
+        <div class="flex items-center gap-3">
+          <img
+            alt="Олег Коваль"
+            src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/generation-assets/cast/v1/toon-3d/3.jpg"
+            class="size-11 rounded-full object-cover ring-2 ring-accent"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="text-[12px] font-medium text-muted-foreground">Коваль Груп</p>
+            <p class="num text-[13px] text-foreground">День 42 · Ср 14:00</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[12px] font-medium text-muted-foreground">Готівка</p>
+            <p class="num text-[18px] text-foreground">$49.9 млн</p>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between">
+          <div role="group" class="seg" aria-label="Швидкість часу">
+            <span class="seg-item">❚❚</span><span class="seg-item">×1</span
+            ><span class="seg-item is-active">×2</span><span class="seg-item">×5</span
+            ><span class="seg-item">×10</span>
+          </div>
+        </div>
+      </header>
+      <main class="flex flex-col gap-4 px-4">
+        <section class="hero-navy relative overflow-hidden p-4">
+          <div class="flex items-center gap-3">
+            <img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/generation-assets/cast/v1/toon-3d/3.jpg"
+              class="size-14 rounded-2xl object-cover ring-2 ring-accent/60"
+            />
+            <div class="min-w-0 flex-1">
+              <h2 class="font-heading text-[20px] font-extrabold leading-tight text-white">
+                Олег Коваль
+              </h2>
+              <p class="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/70">
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  class="tower-icon"
+                  aria-hidden
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 21V9l5-4 5 4v12" />
+                  <path d="M4 21h16" />
+                  <path d="M9.5 13h5M9.5 17h5" /></svg
+                >CEO · Рівень 12
+              </p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div
+              class="mb-1.5 flex items-center justify-between text-[12px] font-medium text-white/70"
+            >
+              <span>XP</span><span class="num text-[12px] text-white">8 450 / 10 000</span>
+            </div>
+            <div class="xp-track"><div style="width: 84.5%" class="xp-fill"></div></div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div style="background: rgba(255, 255, 255, 0.08)" class="rounded-2xl bg-white/8 p-3">
+              <p class="text-[12px] font-medium text-white/70">Готівка</p>
+              <p class="num mt-1 text-[24px] text-accent">$49.9 млн</p>
+              <p class="delta-up num mt-0.5 text-[12px] font-semibold">+$320 тис/день</p>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.08)" class="rounded-2xl p-3">
+              <p class="text-[12px] font-medium text-white/70">Чиста вартість</p>
+              <p class="num mt-1 text-[24px] text-accent">$212 млрд</p>
+              <p class="delta-up num mt-0.5 text-[12px] font-semibold">+$1.1 млрд/день</p>
+            </div>
+          </div>
+        </section>
+        <section class="grid grid-cols-2 gap-3">
+          <a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/SV7mxSk8wgr.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Бізнес</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">38 магазинів</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon></a
+          ><a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/z0QdgVZZmJD.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Економіка</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">Ринки й ціни</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon></a
+          ><a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/ZUldxjyoAL5.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Держава</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">Закони й лобі</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon></a
+          ><a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/W9tcyy5F2oI.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Місто</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">Вежі на макеті</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon></a
+          ><a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/8kg8aIfxZnb.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Розвиток</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">Дослідження</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon></a
+          ><a href="#" class="tile flex min-h-[168px] flex-col justify-end p-3"
+            ><img
+              alt
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/2B5AZMpbWfE/components/ZijSQjkLYgX.jpeg"
+              class="absolute inset-x-0 top-0 h-[104px] w-full object-cover" />
+            <div class="tile-scrim absolute inset-0"></div>
+            <div class="relative">
+              <h3 class="font-heading text-[17px] font-extrabold leading-tight">Інші системи</h3>
+              <p class="mt-0.5 text-[12px] leading-snug text-white/75">Поглинання й угоди</p>
+            </div>
+            <iconify-icon
+              icon="ph:caret-right-bold"
+              class="absolute right-3 top-3 text-white/80"
+              width="16"
+              height="16"
+            ></iconify-icon
+          ></a>
+        </section>
+        <section class="card p-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[12px] font-medium text-muted-foreground">Біржа BIZ-50</p>
+              <p class="num mt-0.5 text-[24px] text-foreground">1 284.6 пт</p>
+              <p class="delta-up num mt-0.5 text-[13px] font-semibold">+2.1% сьогодні</p>
+            </div>
+            <div class="pill-scroll">
+              <span style="height: 30px; padding: 0 10px; font-size: 13px" class="pill">1т</span
+              ><span style="height: 30px; padding: 0 10px; font-size: 13px" class="pill is-active"
+                >1м</span
+              ><span style="height: 30px; padding: 0 10px; font-size: 13px" class="pill">3м</span
+              ><span style="height: 30px; padding: 0 10px; font-size: 13px" class="pill">1р</span
+              ><span style="height: 30px; padding: 0 10px; font-size: 13px" class="pill">Все</span>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 320 72"
+            class="mt-3 h-[72px] w-full"
+            aria-hidden
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#1FA971" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#1FA971" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 54 L24 48 L48 52 L72 40 L96 44 L120 33 L144 36 L168 26 L192 30 L216 20 L240 24 L264 14 L288 18 L320 8 L320 72 L0 72 Z"
+              fill="url(#spark-fill)"
+            />
+            <path
+              d="M0 54 L24 48 L48 52 L72 40 L96 44 L120 33 L144 36 L168 26 L192 30 L216 20 L240 24 L264 14 L288 18 L320 8"
+              fill="none"
+              stroke="#1FA971"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </section>
+        <section class="grid grid-cols-2 gap-3">
+          <a href="#" class="card flex flex-col gap-2 p-4"
+            ><div class="flex items-center gap-2">
+              <iconify-icon
+                icon="ph:trophy-fill"
+                class="text-accent"
+                width="20"
+                height="20"
+              ></iconify-icon>
+              <p class="text-[13px] font-semibold text-foreground">Досягнення</p>
+            </div>
+            <p class="num text-[24px] text-foreground">
+              23<span class="text-[14px] font-medium text-muted-foreground"> / 60</span>
+            </p>
+            <div style="background: #e9eef6" class="xp-track">
+              <div style="width: 38%" class="xp-fill"></div></div></a
+          ><a href="#" class="card flex flex-col gap-2 p-4"
+            ><div class="flex items-center gap-2">
+              <iconify-icon
+                icon="ph:bell-simple-fill"
+                class="text-primary"
+                width="20"
+                height="20"
+              ></iconify-icon>
+              <p class="text-[13px] font-semibold text-foreground">Події</p>
+            </div>
+            <p class="text-[14px] leading-snug text-foreground">Пожежа на складі в Лодзі</p>
+            <p class="text-[12px] text-muted-foreground">2 нові · День 42</p></a
+          >
+        </section>
+      </main>
+      <nav class="tabbar" aria-label="Нижня навігація">
+        <div class="tab is-active">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:house-fill" width="20" height="20"></iconify-icon></span
+          ><span>Головна</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:user-circle" width="20" height="20"></iconify-icon></span
+          ><span>Профіль</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:chart-bar" width="20" height="20"></iconify-icon></span
+          ><span>Статистика</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:trophy" width="20" height="20"></iconify-icon></span
+          ><span>Досягнення</span>
+        </div>
+        <div class="tab">
+          <span class="tab-icon"
+            ><iconify-icon icon="ph:dots-three-circle" width="20" height="20"></iconify-icon></span
+          ><span>Ще</span>
+        </div>
+      </nav>
+    </div>
+  </body>
+</html>
