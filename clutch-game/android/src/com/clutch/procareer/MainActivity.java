@@ -1,7 +1,12 @@
 package com.clutch.procareer;
 
 import android.app.Activity;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -20,7 +25,21 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
-        setContentView(web);
+        final FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF0F1114);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        if (Build.VERSION.SDK_INT >= 35) {
+            // Android 15 рисует приложение под системными панелями: отодвигаем игру от них
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                    Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    v.setPadding(i.left, i.top, i.right, i.bottom);
+                    return WindowInsets.CONSUMED;
+                }
+            });
+        }
+        setContentView(root);
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
     }
