@@ -365,11 +365,12 @@ const VIEWS = {
     if (tab === 'hire') {
       html += `<div class="card"><p class="muted">Ролі: ${Object.values(ROLES).join(', ')}. Працівник не за профілем працює на 55%. Кандидати оновлюються щодня; зарплати ростуть з інфляцією та низьким безробіттям.</p>`;
       if (!units.length) html += '<p>Спочатку відкрийте бізнес або підприємство.</p>';
-      html += `<div class="table-wrap"><table><thead><tr><th>Кандидат</th><th>Роль</th><th>Навичка</th><th>Ставка</th><th>Найняти в</th></tr></thead><tbody>${state.candidates.map((c) => `<tr><td>${esc(c.name)}</td><td>${ROLES[c.role]}</td><td>${skillDots(c.skill)}</td><td>${money(c.wage, 1)}/год</td><td>${units.length ? `<div class="row nowrap"><select id="hire-${c.id}">${unitOptions(state.ui.bizId || state.ui.facId)}</select><button class="btn primary sm" data-act="hire" data-id="${c.id}">Найняти</button></div>` : '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
-      if (units.length) html += `<div class="card"><h3>🧲 Переманити з конкурентів</h3><p class="muted">Найсильніші фахівці технологічних лідерів. Ставка +40% до ринку і разовий бонус за перехід; конкурент слабшає й стає ворожішим.</p><div class="table-wrap"><table><thead><tr><th>Звідки</th><th>Роль</th><th>Навичка</th><th>Ставка</th><th>Куди</th></tr></thead><tbody>${poachCandidates().map((c) => `<tr><td>${esc(c.co.name)}<br><small>${STRATS[c.co.strat].icon} технології ${c.co.tech}</small></td><td>${ROLES[c.role]}</td><td>${skillDots(c.skill)}</td><td>${money(c.wage, 1)}/год<br><small class="muted">бонус ${moneyK(c.wage * 160)}</small></td><td><div class="row nowrap"><select id="poach-${c.co.id}">${unitOptions(state.ui.bizId || state.ui.facId)}</select><button class="btn sm primary" data-act="poach" data-id="${c.co.id}">Переманити</button></div></td></tr>`).join('')}</tbody></table></div></div>`;
+      if (units.length) html += `<div class="row wrap" style="margin:6px 0"><b>Наймати в:</b><select id="hireTo">${unitOptions(state.ui.hireTo || state.ui.bizId || state.ui.facId)}</select></div>`;
+      html += `<div class="table-wrap"><table><thead><tr><th>Кандидат</th><th>Роль</th><th>Навичка</th><th>Ставка</th><th></th></tr></thead><tbody>${state.candidates.slice(0, 60).map((c) => `<tr><td>${esc(c.name)}</td><td>${ROLES[c.role]}</td><td>${skillDots(c.skill)}</td><td>${money(c.wage, 1)}/год</td><td>${units.length ? `<button class="btn primary sm" data-act="hire" data-id="${c.id}">Найняти</button>` : '—'}</td></tr>`).join('')}</tbody></table></div>${state.candidates.length > 60 ? `<small class="muted">Показано 60 з ${state.candidates.length} кандидатів. Масово закривати вакансії зручніше через кадрове агентство вгорі.</small>` : ''}</div>`;
+      if (units.length) html += `<div class="card"><h3>🧲 Переманити з конкурентів</h3><p class="muted">Найсильніші фахівці технологічних лідерів. Ставка +40% до ринку і разовий бонус за перехід; конкурент слабшає й стає ворожішим. Людина йде в об’єкт, обраний у полі «Наймати в».</p><div class="table-wrap"><table><thead><tr><th>Звідки</th><th>Роль</th><th>Навичка</th><th>Ставка</th><th></th></tr></thead><tbody>${poachCandidates().map((c) => `<tr><td>${esc(c.co.name)}<br><small>${STRATS[c.co.strat].icon} технології ${c.co.tech}</small></td><td>${ROLES[c.role]}</td><td>${skillDots(c.skill)}</td><td>${money(c.wage, 1)}/год<br><small class="muted">бонус ${moneyK(c.wage * 160)}</small></td><td><button class="btn sm primary" data-act="poach" data-id="${c.co.id}">Переманити</button></td></tr>`).join('')}</tbody></table></div></div>`;
     } else if (tab === 'team') {
       if (!state.staff.length) html += '<div class="card"><p class="muted">Поки нікого не найнято.</p></div>';
-      else html += `<div class="card"><div class="table-wrap"><table><thead><tr><th>Працівник</th><th>Навичка</th><th>Мораль</th><th>Ставка</th><th>Місце</th><th></th></tr></thead><tbody>${state.staff.map((p) => `<tr><td>${esc(p.name)}<br><small>${ROLES[p.role]}</small></td><td>${skillDots(p.skill)}</td><td>${bar(p.morale)}<small>${p.morale.toFixed(0)}</small></td><td>${money(p.wage, 1)}<br><small class="${p.wage < marketWage(p) ? 'neg' : 'muted'}">ринок ${money(marketWage(p), 1)}</small></td><td><select data-change="transfer" data-id="${p.id}">${unitOptions(p.unit)}</select></td><td><div class="row nowrap"><button class="btn sm" data-act="raise" data-id="${p.id}">+10%</button><button class="btn danger sm" data-act="fire" data-id="${p.id}">✕</button></div></td></tr>`).join('')}</tbody></table></div></div>`;
+      else html += staffTeamCard();
     } else {
       const nm = [...state.biz, ...state.fac].filter((x) => x.manager).length, tot = state.biz.length + state.fac.length;
       html += `<div class="card"><h3>🧑‍💼 Аутсорс управління</h3><p>Керуючі ведуть об’єкти замість вас: закупівлі, ціни, найм, ремонти, нові IT-проєкти. ${money(managerCost())}/день за кожен об’єкт.</p><p class="muted">Зараз з керуючим: ${nm}/${tot}.${state.flags.autoManagers ? ' Нові об’єкти отримують керуючого автоматично.' : ''}</p>
@@ -944,7 +945,7 @@ const ACT = {
   priceFair: (d) => { const b = bizById(d.id), p = productsOf(b).find((x) => x.id === d.p); b.products[d.p].price = +fairPrice(p, b).toFixed(2); },
   priceUp: (d) => { const st = bizById(d.id).products[d.p]; st.price = +(st.price * 1.05).toFixed(2); },
   priceDown: (d) => { const st = bizById(d.id).products[d.p]; st.price = +(st.price * 0.95).toFixed(2); },
-  hire: (d) => { const s = document.getElementById('hire-' + d.id); hire(d.id, s && s.value); },
+  hire: (d) => { const s = document.getElementById('hireTo'); if (s) state.ui.hireTo = s.value; hire(d.id, s && s.value); },
   hireHere: (d) => hire(d.id, d.u),
   fire: (d) => { const p = state.staff.find((x) => x.id === d.id); confirmBox(`Звільнити ${esc(p.name)}? Вихідна допомога ${money(p.wage * 24)}.`, () => fire(d.id)); },
   raise: (d) => raise(d.id),
@@ -1010,7 +1011,7 @@ const ACT = {
   bankRepay: () => bankRepayCorp(state.bank.internal),
   bankRefi: () => bankRefinance(),
   rivalSort: (d) => { state.ui.rivalSort = d.v; },
-  poach: (d) => { const s = document.getElementById('poach-' + d.id); poach(d.id, s && s.value); },
+  poach: (d) => { const s = document.getElementById('hireTo') || document.getElementById('poach-' + d.id); poach(d.id, s && s.value); },
   lawFirm: (d) => { govState().lawFirm = +d.v; },
   appeal: (d) => confirmBox(`Подати апеляцію за ${money(appealCost())}? Суд вирішить за 20 днів.`, () => fileAppeal(d.id)),
   acceptCase: (d) => { const c = govState().cases.find((x) => x.id === d.id); if (c) c.stage = 'closed'; },
